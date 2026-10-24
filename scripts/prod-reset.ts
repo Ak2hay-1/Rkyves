@@ -13,6 +13,7 @@ import { sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/neon-http";
 import * as schema from "../lib/db/schema";
 import { hashPassword } from "../lib/os/auth/password";
+import { cullinosPlanCatalog } from "../lib/os/cullinos-plans";
 
 const SUPER_ADMIN_EMAIL = "rkyves.com@gmail.com";
 const SUPER_ADMIN_NAME = "Rkyves Super Admin";
@@ -93,38 +94,25 @@ async function prodReset() {
 
   console.log("  Cleared all operational data and credentials.");
 
-  await db.insert(schema.productPlans).values([
-    {
-      name: "Starter",
-      slug: "starter",
-      description: "Single outlet — POS, KDS, Admin, GST",
-      priceMonthly: "2999",
-      priceYearly: "29990",
-      maxOutlets: 1,
-      maxTerminals: 2,
-      modules: ["pos", "kds", "admin", "menu", "orders", "billing", "tax"],
-    },
-    {
-      name: "Professional",
-      slug: "professional",
-      description: "Up to 3 outlets — Waiter, QR, inventory, CRM",
-      priceMonthly: "7999",
-      priceYearly: "79990",
-      maxOutlets: 3,
-      maxTerminals: 6,
-      modules: ["waiter", "customer", "inventory", "crm", "loyalty"],
-    },
-    {
-      name: "Enterprise",
-      slug: "enterprise",
-      description: "Chains — Management, franchise, hotel, analytics",
-      priceMonthly: "19999",
-      priceYearly: "199990",
-      maxOutlets: 999,
-      maxTerminals: 999,
-      modules: ["management", "franchise", "hotel", "analytics"],
-    },
-  ]).onConflictDoNothing({ target: schema.productPlans.slug });
+  for (const plan of cullinosPlanCatalog) {
+    await db
+      .insert(schema.productPlans)
+      .values({ ...plan, modules: [...plan.modules] })
+      .onConflictDoUpdate({
+        target: schema.productPlans.slug,
+        set: {
+          name: plan.name,
+          description: plan.description,
+          priceMonthly: plan.priceMonthly,
+          priceYearly: plan.priceYearly,
+          maxOutlets: plan.maxOutlets,
+          maxTerminals: plan.maxTerminals,
+          modules: [...plan.modules],
+          sortOrder: plan.sortOrder,
+          updatedAt: new Date(),
+        },
+      });
+  }
 
   const oneTimePassword = generateOneTimePassword();
   const passwordHash = await hashPassword(oneTimePassword);

@@ -242,10 +242,11 @@ export const cullinosProduct = {
   pricingUrl: "https://cullinos.com/pricing",
   // Keep in sync with MARKETING_PLANS in the cullinos repo (packages/shared/src/marketing.ts).
   plans: [
-    { name: "Starter", price: "₹1,499/mo", limits: "1 outlet · 2 terminals" },
-    { name: "QSR / Food SMB", price: "₹2,499/mo", limits: "1 outlet · 3 terminals" },
-    { name: "Professional", price: "₹4,999/mo", limits: "3 outlets · 10 terminals" },
-    { name: "Enterprise", price: "Custom", limits: "Up to 50 outlets · terminals per contract" },
+    { name: "Starter", price: "₹499/mo", limits: "1 outlet · 5 users · 2 terminals" },
+    { name: "QSR / Food SMB", price: "₹999/mo", limits: "1 outlet · 8 users · 3 terminals" },
+    { name: "Professional", price: "₹1,499/mo", limits: "3 outlets · 20 users · 10 terminals" },
+    { name: "Enterprise", price: "Custom", limits: "50 outlets · 200 users · 100 terminals" },
+    { name: "Hospitality", price: "Custom", limits: "100 outlets · 500 users · 200 terminals" },
   ],
 };
 

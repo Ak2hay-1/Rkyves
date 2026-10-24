@@ -10,7 +10,7 @@ import { emitAutomationEvent } from "@/lib/os/automation";
 
 const provisionSchema = z.object({
   clientId: z.string().uuid(),
-  planSlug: z.enum(["starter", "professional", "enterprise"]).default("starter"),
+  planSlug: z.enum(["starter", "qsr", "professional", "enterprise", "hospitality"]).default("starter"),
   adminEmail: z.string().email(),
   adminPassword: z.string().min(8),
   outletName: z.string().min(1),
@@ -60,7 +60,7 @@ export async function POST(req: NextRequest) {
         name: "Cullinos",
         type: "cullinos",
         plan: body.planSlug,
-        price: plan?.priceMonthly ?? "2999",
+        price: plan?.priceMonthly ?? "499",
         billingCycle: "monthly",
         status: "active",
         metadata: { cullinosOrgId: result.organizationId },
@@ -96,7 +96,7 @@ export async function POST(req: NextRequest) {
       clientId: body.clientId,
       serviceId: service.id,
       renewalDate: trialEnd,
-      amount: plan?.priceMonthly ?? "2999",
+      amount: plan?.priceMonthly ?? "499",
       status: "upcoming",
     });
 

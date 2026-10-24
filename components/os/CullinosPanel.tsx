@@ -64,8 +64,10 @@ export function CullinosProvisionForm({ clientId, companyName }: Props) {
       <form onSubmit={provision} className="grid gap-3 max-w-md">
         <select name="planSlug" className="rounded-lg border border-border bg-background px-3 py-2 text-sm" defaultValue="starter">
           <option value="starter">Starter</option>
+          <option value="qsr">QSR / Food SMB</option>
           <option value="professional">Professional</option>
           <option value="enterprise">Enterprise</option>
+          <option value="hospitality">Hospitality</option>
         </select>
         <input name="adminEmail" type="email" placeholder="Admin email" required className="rounded-lg border border-border bg-background px-3 py-2 text-sm" />
         <input name="adminPassword" type="password" placeholder="Admin password (min 8)" required minLength={8} className="rounded-lg border border-border bg-background px-3 py-2 text-sm" />

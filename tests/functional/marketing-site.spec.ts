@@ -61,7 +61,7 @@ test.describe("Marketing site QA @prod-safe", () => {
 
   test("/cullinos shows current prices excl. GST and correct contacts", async ({ page }) => {
     await page.goto("/cullinos");
-    for (const price of ["₹1,499/mo", "₹2,499/mo", "₹4,999/mo"]) {
+    for (const price of ["₹499/mo", "₹999/mo", "₹1,499/mo"]) {
       await expect(page.getByText(price)).toBeVisible();
     }
     await expect(page.getByText(/excl\. GST/)).toBeVisible();
