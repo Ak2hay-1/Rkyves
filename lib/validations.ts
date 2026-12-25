@@ -18,13 +18,15 @@ export const contactFormSchema = z.object({
     .max(20, "Phone number is too long")
     .optional()
     .or(z.literal("")),
-  serviceInterest: z.string().optional().or(z.literal("")),
+  serviceInterest: z.string().max(50).optional().or(z.literal("")),
   message: z
     .string()
     .trim()
     .min(1, "Message is required")
     .min(10, "Message must be at least 10 characters")
     .max(2000, "Message must be under 2000 characters"),
+  /** Hidden from people, see ContactForm. */
+  leaveEmpty: z.string().max(200).optional(),
 });
 
 export type ContactFormData = z.infer<typeof contactFormSchema>;

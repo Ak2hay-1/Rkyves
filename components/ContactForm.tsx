@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { contactFormSchema, type ContactFormData } from "@/lib/validations";
-import { serviceInterestOptions } from "@/lib/constants";
+import { contactInfo, serviceInterestOptions } from "@/lib/constants";
 
 type FormErrors = Partial<Record<keyof ContactFormData, string>>;
 
@@ -12,6 +12,7 @@ const initialForm: ContactFormData = {
   phone: "",
   serviceInterest: "",
   message: "",
+  leaveEmpty: "",
 };
 
 const fieldOrder: (keyof ContactFormData)[] = [
@@ -21,6 +22,11 @@ const fieldOrder: (keyof ContactFormData)[] = [
   "serviceInterest",
   "message",
 ];
+
+const inputClass =
+  "mt-2 block w-full rounded-[3px] border-2 border-[#5f8f92] bg-white px-4 py-3 text-lg text-ink placeholder:text-[#5a7476] hover:border-ink focus:border-ink aria-invalid:border-[#b3261e]";
+
+const fallbackError = `Your message could not be sent. Please email ${contactInfo.email} or use WhatsApp instead.`;
 
 export default function ContactForm() {
   const [form, setForm] = useState<ContactFormData>(initialForm);
@@ -40,6 +46,7 @@ export default function ContactForm() {
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    if (status === "loading") return;
     setStatus("idle");
     setStatusMessage("");
 
@@ -48,15 +55,11 @@ export default function ContactForm() {
       const fieldErrors: FormErrors = {};
       for (const issue of result.error.issues) {
         const field = issue.path[0] as keyof ContactFormData;
-        if (!fieldErrors[field]) {
-          fieldErrors[field] = issue.message;
-        }
+        fieldErrors[field] ??= issue.message;
       }
       setErrors(fieldErrors);
       const firstInvalid = fieldOrder.find((field) => fieldErrors[field]);
-      if (firstInvalid) {
-        document.getElementById(firstInvalid)?.focus();
-      }
+      if (firstInvalid) document.getElementById(firstInvalid)?.focus();
       return;
     }
 
@@ -69,109 +72,63 @@ export default function ContactForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(result.data),
       });
-
-      const data = (await response.json()) as { message?: string; error?: string };
+      const data = (await response.json().catch(() => ({}))) as {
+        message?: string;
+        error?: string;
+      };
 
       if (!response.ok) {
-        throw new Error(data.error ?? "Something went wrong. Please try again.");
+        setStatus("error");
+        setStatusMessage(data.error ?? fallbackError);
+        return;
       }
 
       setStatus("success");
-      setStatusMessage(data.message ?? "Thank you! We will get back to you soon.");
+      setStatusMessage(data.message ?? "Thank you, we have received your message.");
       setForm(initialForm);
-    } catch (error) {
+    } catch {
       setStatus("error");
-      setStatusMessage(
-        error instanceof Error ? error.message : "Something went wrong. Please try again."
-      );
+      setStatusMessage(fallbackError);
     }
   }
 
-  const inputClass =
-    "w-full rounded-lg border border-border bg-surface px-4 py-3 text-foreground placeholder:text-muted/60 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20";
+  const field = (name: "name" | "email" | "phone" | "message") => ({
+    id: name,
+    name,
+    value: form[name],
+    onChange: handleChange,
+    className: inputClass,
+    "aria-invalid": !!errors[name],
+    "aria-describedby": errors[name] ? `${name}-error` : undefined,
+  });
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5" noValidate>
-      <div className="grid gap-5 sm:grid-cols-2">
+    <form onSubmit={handleSubmit} className="mt-7 space-y-6" noValidate>
+      <div className="grid gap-6 sm:grid-cols-2">
         <div>
-          <label htmlFor="name" className="mb-2 block text-sm font-medium text-foreground">
-            Name <span className="text-primary">*</span>
-          </label>
-          <input
-            id="name"
-            name="name"
-            type="text"
-            value={form.name}
-            onChange={handleChange}
-            className={inputClass}
-            placeholder="Your name"
-            required
-            aria-required="true"
-            aria-invalid={!!errors.name}
-            aria-describedby={errors.name ? "name-error" : undefined}
-          />
-          {errors.name && (
-            <p id="name-error" className="mt-1 text-sm text-red-600">
-              {errors.name}
-            </p>
-          )}
+          <Label htmlFor="name">Name</Label>
+          <input {...field("name")} type="text" autoComplete="name" required />
+          <FieldError id="name-error" message={errors.name} />
         </div>
 
         <div>
-          <label htmlFor="email" className="mb-2 block text-sm font-medium text-foreground">
-            Email <span className="text-primary">*</span>
-          </label>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            value={form.email}
-            onChange={handleChange}
-            className={inputClass}
-            placeholder="you@company.com"
-            required
-            aria-required="true"
-            aria-invalid={!!errors.email}
-            aria-describedby={errors.email ? "email-error" : undefined}
-          />
-          {errors.email && (
-            <p id="email-error" className="mt-1 text-sm text-red-600">
-              {errors.email}
-            </p>
-          )}
-        </div>
-      </div>
-
-      <div className="grid gap-5 sm:grid-cols-2">
-        <div>
-          <label htmlFor="phone" className="mb-2 block text-sm font-medium text-foreground">
-            Phone <span className="text-muted text-xs">(optional)</span>
-          </label>
-          <input
-            id="phone"
-            name="phone"
-            type="tel"
-            value={form.phone}
-            onChange={handleChange}
-            className={inputClass}
-            placeholder="+91 XXXXX XXXXX"
-            aria-invalid={!!errors.phone}
-            aria-describedby={errors.phone ? "phone-error" : undefined}
-          />
-          {errors.phone && (
-            <p id="phone-error" className="mt-1 text-sm text-red-600">
-              {errors.phone}
-            </p>
-          )}
+          <Label htmlFor="email">Email</Label>
+          <input {...field("email")} type="email" autoComplete="email" required />
+          <FieldError id="email-error" message={errors.email} />
         </div>
 
         <div>
-          <label
-            htmlFor="serviceInterest"
-            className="mb-2 block text-sm font-medium text-foreground"
-          >
-            Service interest
-          </label>
+          <Label htmlFor="phone" optional>
+            Phone
+          </Label>
+          <input {...field("phone")} type="tel" autoComplete="tel" />
+          <FieldError id="phone-error" message={errors.phone} />
+        </div>
+
+        <div>
+          <Label htmlFor="serviceInterest" optional>
+            Service
+          </Label>
           <select
             id="serviceInterest"
             name="serviceInterest"
@@ -189,49 +146,76 @@ export default function ContactForm() {
       </div>
 
       <div>
-        <label htmlFor="message" className="mb-2 block text-sm font-medium text-foreground">
-          Message <span className="text-primary">*</span>
-        </label>
+        <Label htmlFor="message">Message</Label>
         <textarea
-          id="message"
-          name="message"
-          rows={5}
-          value={form.message}
-          onChange={handleChange}
-          className={inputClass}
-          placeholder="Tell us about your business and what you need..."
+          {...field("message")}
+          rows={6}
+          placeholder="What does your business do, and what do you need?"
           required
-          aria-required="true"
-          aria-invalid={!!errors.message}
-          aria-describedby={errors.message ? "message-error" : undefined}
         />
-        {errors.message && (
-          <p id="message-error" className="mt-1 text-sm text-red-600">
-            {errors.message}
-          </p>
-        )}
+        <FieldError id="message-error" message={errors.message} />
       </div>
 
-      {statusMessage && (
-        <div
-          role="status"
-          className={`rounded-lg border px-4 py-3 text-sm ${
-            status === "success"
-              ? "border-green-500/30 bg-green-500/10 text-green-400"
-              : "border-red-500/30 bg-red-500/10 text-red-400"
-          }`}
-        >
-          {statusMessage}
-        </div>
-      )}
+      {/* Spam trap: out of sight, out of the tab order and hidden from screen readers. */}
+      <div className="absolute -left-[9999px] size-px overflow-hidden" aria-hidden="true">
+        <label htmlFor="leaveEmpty">Leave this empty</label>
+        <input
+          id="leaveEmpty"
+          name="leaveEmpty"
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+          value={form.leaveEmpty}
+          onChange={handleChange}
+        />
+      </div>
+
+      <div role="status">
+        {statusMessage ? (
+          <p
+            className={`rounded-[3px] border-2 bg-white px-4 py-3 text-lg ${
+              status === "success"
+                ? "border-[#1f6b3a] text-[#1f6b3a]"
+                : "border-[#b3261e] text-[#b3261e]"
+            }`}
+          >
+            {statusMessage}
+          </p>
+        ) : null}
+      </div>
 
       <button
         type="submit"
-        disabled={status === "loading"}
-        className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-primary px-6 py-3 text-base font-semibold text-white transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+        aria-disabled={status === "loading"}
+        className="btn btn-ink w-full sm:w-auto sm:px-9"
       >
-        {status === "loading" ? "Sending..." : "Send Message"}
+        {status === "loading" ? "Sending…" : "Send message"}
       </button>
     </form>
   );
+}
+
+function Label({
+  htmlFor,
+  optional = false,
+  children,
+}: {
+  htmlFor: string;
+  optional?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <label htmlFor={htmlFor} className="block text-lg font-medium">
+      {children}
+      {optional ? <span className="font-normal text-slate"> (optional)</span> : null}
+    </label>
+  );
+}
+
+function FieldError({ id, message }: { id: string; message?: string }) {
+  return message ? (
+    <p id={id} className="mt-1.5 text-[#b3261e]">
+      {message}
+    </p>
+  ) : null;
 }

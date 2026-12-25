@@ -1,108 +1,99 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion } from "motion/react";
-import { Menu, X, ChevronRight } from "lucide-react";
+import { usePathname } from "next/navigation";
 import RkyvesLogo from "@/components/RkyvesLogo";
-import { navLinks } from "@/lib/constants";
-import { easeOutExpo } from "@/lib/motion";
+import { contactInfo, getTelUrl, navLinks } from "@/lib/constants";
 
 export default function Header() {
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  const buttonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    function onScroll() {
-      setScrolled(window.scrollY > 20);
+    if (!open) return;
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      buttonRef.current?.focus();
     }
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open]);
+
+  const current = (href: string) => (pathname === href ? "page" : undefined);
 
   return (
-    <header
-      className={`fixed inset-x-0 top-0 z-50 flex justify-center px-4 pt-5 md:pt-6 ${
-        scrolled ? "header-scrolled" : ""
-      }`}
-    >
-      <div className="pill-nav flex w-full max-w-4xl items-center justify-between rounded-full px-4 py-2.5 transition-all duration-300 md:px-5 md:py-3">
-        <RkyvesLogo size="sm" />
+    <header className="sticky top-0 z-50 bg-ink text-ice">
+      <div className="mx-auto flex h-18 max-w-[80rem] items-center justify-between px-5 lg:h-21">
+        <RkyvesLogo />
 
-        <nav
-          className="hidden items-center gap-6 md:flex"
-          aria-label="Main navigation"
-        >
+        <nav className="hidden items-center gap-9 lg:flex" aria-label="Main">
           {navLinks.map((link) => (
             <Link
               key={link.href}
               href={link.href}
-              className="text-sm text-muted-light transition-colors hover:text-foreground"
+              aria-current={current(link.href)}
+              className="border-b-2 border-transparent py-1 text-[1.0625rem] hover:border-seam aria-[current=page]:border-lime"
             >
               {link.label}
             </Link>
           ))}
         </nav>
 
-        <div className="hidden items-center gap-3 md:flex">
-          <Link
-            href="/contact"
-            className="pill-btn inline-flex min-h-9 items-center gap-1 px-4 py-2 text-sm font-medium text-foreground"
-          >
-            Get in Touch
-            <ChevronRight className="h-3.5 w-3.5" />
+        <div className="hidden items-center gap-6 lg:flex">
+          <a href={getTelUrl()} className="text-[1.0625rem] hover:text-lime">
+            {contactInfo.phone}
+          </a>
+          <Link href="/contact" className="btn btn-lime px-5 py-2">
+            Get in touch
           </Link>
         </div>
 
         <button
+          ref={buttonRef}
           type="button"
-          className="inline-flex items-center justify-center rounded-full p-2 text-foreground md:hidden"
-          aria-expanded={mobileOpen}
-          aria-label={mobileOpen ? "Close menu" : "Open menu"}
-          onClick={() => setMobileOpen((open) => !open)}
+          className="min-h-11 rounded-[3px] border-2 border-ice px-4 font-medium lg:hidden"
+          aria-expanded={open}
+          aria-controls="mobile-menu"
+          onClick={() => setOpen((value) => !value)}
         >
-          {mobileOpen ? (
-            <X className="h-5 w-5" />
-          ) : (
-            <Menu className="h-5 w-5" />
-          )}
+          {open ? "Close" : "Menu"}
         </button>
       </div>
 
-      <AnimatePresence>
-        {mobileOpen && (
-          <motion.nav
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.25, ease: easeOutExpo }}
-            className="absolute left-4 right-4 top-[calc(100%+0.5rem)] rounded-2xl border border-border-light bg-surface/95 p-4 backdrop-blur-xl md:hidden"
-            aria-label="Mobile navigation"
-          >
-            <div className="flex flex-col gap-1">
-              {navLinks.map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className="rounded-xl px-4 py-3 text-sm text-foreground hover:bg-white/5"
-                  onClick={() => setMobileOpen(false)}
-                >
-                  {link.label}
-                </Link>
-              ))}
+      <nav
+        id="mobile-menu"
+        aria-label="Main"
+        hidden={!open}
+        className="absolute inset-x-0 top-full border-y-2 border-seam bg-ink px-5 pb-6 lg:hidden"
+      >
+        <ul>
+          {navLinks.map((link) => (
+            <li key={link.href} className="border-b border-seam">
               <Link
-                href="/contact"
-                className="pill-btn-filled mt-2 inline-flex min-h-11 items-center justify-center gap-1 px-4 py-3 text-sm font-medium text-foreground"
-                onClick={() => setMobileOpen(false)}
+                href={link.href}
+                aria-current={current(link.href)}
+                className="block py-4 font-display text-2xl font-semibold aria-[current=page]:text-lime"
+                onClick={() => setOpen(false)}
               >
-                Get in Touch
-                <ChevronRight className="h-3.5 w-3.5" />
+                {link.label}
               </Link>
-            </div>
-          </motion.nav>
-        )}
-      </AnimatePresence>
+            </li>
+          ))}
+        </ul>
+        <Link
+          href="/contact"
+          className="btn btn-lime mt-6 w-full"
+          onClick={() => setOpen(false)}
+        >
+          Get in touch
+        </Link>
+        <a href={getTelUrl()} className="btn btn-outline mt-3 w-full">
+          Call {contactInfo.phone}
+        </a>
+      </nav>
     </header>
   );
 }

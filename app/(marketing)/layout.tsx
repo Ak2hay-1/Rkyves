@@ -1,17 +1,16 @@
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
-import WhatsAppButton from "@/components/WhatsAppButton";
-import SmoothScroll from "@/components/motion/SmoothScroll";
+import type { Metadata } from "next";
+import MarketingShell from "@/components/marketing/MarketingShell";
+import { siteConfig } from "@/lib/constants";
+
+export const metadata: Metadata = {
+  openGraph: {
+    type: "website",
+    siteName: siteConfig.name,
+    locale: "en_IN",
+  },
+  twitter: { card: "summary_large_image" },
+};
 
 export default function MarketingLayout({ children }: LayoutProps<"/">) {
-  return (
-    <SmoothScroll>
-      <div className="flex min-h-full flex-col">
-        <Header />
-        <main className="flex-1">{children}</main>
-        <Footer />
-        <WhatsAppButton />
-      </div>
-    </SmoothScroll>
-  );
+  return <MarketingShell>{children}</MarketingShell>;
 }

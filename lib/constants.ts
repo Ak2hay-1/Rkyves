@@ -1,80 +1,11 @@
-import {
-  Globe,
-  LayoutDashboard,
-  Plug,
-  MonitorSmartphone,
-  Cloud,
-  Shield,
-  HardDrive,
-  Activity,
-  Lock,
-  type LucideIcon,
-} from "lucide-react";
-
 export const siteConfig = {
   name: "Rkyves",
-  tagline: "Technology built around your business.",
+  tagline: "Technology built around your business",
   description:
-    "Rkyves is a technology and digital solutions company that helps businesses build, manage, and grow their digital presence.",
+    "Rkyves builds websites, online stores and business software, then looks after the hosting, security, backups and updates underneath them.",
   url: "https://www.rkyves.com",
   pronunciation: "archives",
 };
-
-export const surfaceVsDepth = {
-  headline: "Building a website is easy. Keeping it alive is not.",
-  subheadline:
-    "Templates get you online in an afternoon. Security, monitoring, backups, and uptime — that's where businesses actually struggle. Rkyves handles the part nobody sees.",
-  toggleClient: "What clients see",
-  toggleInfra: "What we manage",
-  layersHeadline: "This is what happens after launch",
-  layersSubheadline:
-    "Every layer below the surface requires expertise, tooling, and ongoing attention.",
-  realityPivot:
-    "DIY tools give you the surface. Rkyves owns the depth — so you can focus on your business.",
-  clientsHeading: "Built for real businesses",
-  clientsSubheading:
-    "Enterprise software and web — from storefront to back office.",
-  servicesHeading: "We handle what DIY tools don't",
-  servicesSubheading:
-    "The visible website is just the beginning. We manage everything underneath.",
-  ctaHeading: "Stop managing infrastructure. Start growing.",
-  ctaSubheading:
-    "Let Rkyves build and maintain the technology behind your business — from your first website to full enterprise operations.",
-};
-
-export type InfraLayer = {
-  icon: LucideIcon;
-  label: string;
-  description: string;
-};
-
-export const infraLayers: InfraLayer[] = [
-  {
-    icon: Cloud,
-    label: "Hosting & CDN",
-    description: "Fast, reliable servers with global content delivery.",
-  },
-  {
-    icon: Lock,
-    label: "SSL & Security",
-    description: "HTTPS certificates, firewall rules, and threat protection.",
-  },
-  {
-    icon: HardDrive,
-    label: "Backups",
-    description: "Automated daily backups with tested restore procedures.",
-  },
-  {
-    icon: Activity,
-    label: "Monitoring & Uptime",
-    description: "24/7 health checks with instant alerts when something breaks.",
-  },
-  {
-    icon: Shield,
-    label: "Updates & Patches",
-    description: "Security updates and dependency maintenance handled for you.",
-  },
-];
 
 export const contactInfo = {
   email: "hello@rkyves.com",
@@ -82,162 +13,216 @@ export const contactInfo = {
   whatsapp: "+917666071619",
   whatsappMessage: "Hello Rkyves, I would like to discuss a project.",
   address: "India",
+  city: "Mumbai, India",
+  replyTime: "We reply within 1 to 2 business days.",
 };
 
 export const navLinks = [
-  { href: "/", label: "Home" },
   { href: "/services", label: "Services" },
+  { href: "/#clients", label: "Work" },
+  { href: "/cullinos", label: "Cullinos" },
   { href: "/about", label: "About" },
-  { href: "/contact", label: "Contact" },
 ] as const;
 
+export type Item = { title: string; description: string };
+
+/** What Rkyves looks after once a site or system is live. */
+export const careItems: Item[] = [
+  {
+    title: "Hosting and delivery",
+    description:
+      "Fast, reliable cloud hosting, with your pages delivered from close to each visitor.",
+  },
+  {
+    title: "Security",
+    description:
+      "HTTPS certificates, firewall rules and protection from common threats.",
+  },
+  {
+    title: "Backups",
+    description: "An automatic copy every day, and restores we have tested.",
+  },
+  {
+    title: "Monitoring",
+    description:
+      "Health checks day and night, with an instant alert when something breaks.",
+  },
+  {
+    title: "Updates",
+    description:
+      "Security patches and software updates, done before they become your problem.",
+  },
+];
+
 export type Service = {
+  /** Also the anchor on /services, so keep it stable. */
   id: string;
   title: string;
   shortDescription: string;
   description: string;
-  icon: LucideIcon;
   features: string[];
 };
 
-export const services: Service[] = [
+export const hostingService: Service = {
+  id: "hosting",
+  title: "Hosting and infrastructure",
+  shortDescription:
+    "Hosting, security, backups, monitoring and updates for what you run online.",
+  description:
+    "We take care of the technical side of your website or software: hosting, deployment, maintenance and ongoing support.",
+  features: [
+    "Automated deployment",
+    "Performance monitoring",
+    "Ongoing technical support",
+  ],
+};
+
+export const buildServices: Service[] = [
   {
     id: "websites",
-    title: "Professional Websites & Online Stores",
+    title: "Websites and online stores",
     shortDescription:
-      "Modern, mobile-friendly websites and e-commerce stores tailored to your brand.",
+      "Designed around your brand, your products and your customers, and easy to use on a phone.",
     description:
-      "We create modern, mobile-friendly and professionally designed websites and e-commerce stores tailored to each business. Your website is designed around your brand, products, and customers — not around a fixed template.",
-    icon: Globe,
+      "Your website or store is designed around your brand, your products and your customers, not around a fixed template. It is laid out for phones first.",
     features: [
-      "Custom design tailored to your brand",
-      "Mobile-first responsive layouts",
-      "E-commerce and online store setup",
+      "Custom design for your brand",
+      "Layouts made for phones first",
+      "Online store setup",
       "Product catalogues and collections",
-      "SEO-friendly structure",
+      "A structure search engines can read",
     ],
   },
   {
     id: "admin-panel",
-    title: "Powerful Admin Panel",
+    title: "Admin panels",
     shortDescription:
-      "Manage products, orders, content and business data without technical knowledge.",
+      "Change products, orders and pages yourself, with no technical knowledge.",
     description:
-      "Every website can be connected to an easy-to-use administration system where you can manage products, catalogues, orders, content and other business information without needing technical knowledge.",
-    icon: LayoutDashboard,
+      "Every website can come with an admin panel, where you manage products, catalogues, orders, pages and other business information without needing technical knowledge.",
     features: [
-      "Product and catalogue management",
-      "Order tracking and fulfillment",
-      "Content and page management",
-      "User-friendly dashboard",
-      "No coding required",
+      "Products and catalogues",
+      "Order tracking and fulfilment",
+      "Pages and content",
+      "A dashboard that is easy to follow",
+      "No coding",
     ],
   },
   {
     id: "integrations",
-    title: "Business Integrations",
+    title: "Integrations",
     shortDescription:
-      "Payment gateways, WhatsApp, SEO tools, and business-specific functionality.",
+      "Payment gateways, WhatsApp, search tools, and moving your existing catalogue across.",
     description:
-      "We can integrate essential services such as payment gateways, WhatsApp, SEO tools, product/catalogue migration and other business-specific functionality.",
-    icon: Plug,
+      "We connect your site to the services your business needs, such as payment gateways, WhatsApp and search tools, and move your existing products across.",
     features: [
-      "Payment gateway integration",
-      "WhatsApp business connectivity",
-      "SEO tools and optimization",
+      "Payment gateways",
+      "WhatsApp for business",
+      "Search engine tools",
       "Product and catalogue migration",
-      "Custom business workflows",
+      "Steps made for the way you work",
     ],
   },
   {
     id: "erp-pos",
-    title: "Business Software & ERP/POS",
+    title: "ERP and POS software",
     shortDescription:
-      "ERP and POS solutions to manage day-to-day operations efficiently.",
+      "Stock, billing, purchasing and reports in one place, for one shop or several.",
     description:
-      "Rkyves also develops business software such as ERP and POS solutions to help businesses manage their day-to-day operations more efficiently.",
-    icon: MonitorSmartphone,
+      "We build the software that runs the working day: stock, billing, purchasing and reports in one place, for one shop or several.",
     features: [
-      "Inventory management",
-      "Point of sale systems",
+      "Stock management",
+      "Point of sale",
       "Sales and purchase tracking",
-      "Reporting and analytics",
-      "Multi-location support",
+      "Reports",
+      "More than one location",
     ],
+  },
+];
+
+/** In the order the site lists them. */
+export const services: Service[] = [...buildServices, hostingService];
+
+export const projectSteps: Item[] = [
+  {
+    title: "Talk",
+    description: "You tell us how the business works and what is slowing it down.",
   },
   {
-    id: "hosting",
-    title: "Hosting & Infrastructure",
-    shortDescription:
-      "Hosting, deployment, maintenance and ongoing technical support.",
+    title: "Agree",
     description:
-      "We take care of the technical infrastructure behind your digital presence, including hosting, deployment, maintenance and ongoing technical support.",
-    icon: Cloud,
-    features: [
-      "Reliable cloud hosting",
-      "Automated deployment",
-      "Regular maintenance and updates",
-      "Performance monitoring",
-      "Ongoing technical support",
-    ],
+      "You get a written proposal with the scope, the dates and the price.",
+  },
+  {
+    title: "Build",
+    description: "You review the work as it takes shape, and approve it.",
+  },
+  {
+    title: "Keep it running",
+    description: "Hosting, backups, monitoring and updates stay with us.",
   },
 ];
-
-export const approachItems = [
-  "Custom design instead of generic templates",
-  "Simple and practical business management",
-  "Scalable technology",
-  "Reliable hosting and infrastructure",
-  "Continuous improvements and support",
-  "Solutions tailored to your business requirements",
-];
-
-export const whyRkyves = {
-  title: "Why Rkyves?",
-  paragraphs: [
-    "We don't believe in simply delivering a website and leaving you to figure everything out yourself.",
-    "Our approach is to understand how your business actually operates and then provide technology that supports that workflow.",
-    "Whether you are a retailer, manufacturer, service provider, restaurant, startup or growing business, we aim to provide a solution that can grow with you.",
-  ],
-};
 
 export const aboutContent = {
-  whatIs: {
-    title: "What is Rkyves?",
-    paragraphs: [
-      "Rkyves is a technology and digital solutions company that helps businesses build, manage, and grow their digital presence.",
-      "We believe that a business should not have to depend on multiple complicated tools, developers, and platforms to manage its online operations. Rkyves brings the essential digital solutions together into one reliable ecosystem.",
-    ],
-  },
-  vision: {
-    title: "Our Vision",
-    quote:
-      "To make professional technology accessible to every growing business.",
-    description:
-      "Rkyves is building a long-term technology ecosystem where a business can start with a website and gradually add e-commerce, business management, ERP, POS and other digital capabilities as it grows.",
-  },
-  ecosystem: [
-    { step: "Website", description: "Start with a professional online presence" },
-    { step: "E-commerce", description: "Add online selling capabilities" },
-    { step: "Admin Panel", description: "Manage everything from one place" },
-    { step: "Cullinos", description: "Restaurant OS — POS, kitchen, inventory, and GST billing" },
+  promise: "We do not hand over a website and disappear.",
+  founder:
+    "Rkyves is led by Akshay Patil, a DevOps engineer in Mumbai. We learn how your business runs, build around that, and stay to keep it working.",
+  why: [
+    "A business should not have to depend on several complicated tools, developers and platforms to run its online side. Rkyves brings them together in one place.",
+    "So we start with how your business actually works, and then provide the technology that supports it. That holds for a retailer, a manufacturer, a service provider, a restaurant or a startup.",
   ],
+  approach: [
+    {
+      title: "Made for you",
+      description: "Custom design instead of a generic template.",
+    },
+    {
+      title: "Simple to run",
+      description: "Practical tools that your own staff can use.",
+    },
+    {
+      title: "Room to grow",
+      description: "Technology that scales when the business does.",
+    },
+    {
+      title: "Reliable underneath",
+      description: "Hosting and infrastructure you don’t have to think about.",
+    },
+    {
+      title: "Always improving",
+      description: "Support and improvements that carry on after launch.",
+    },
+    {
+      title: "Built to fit",
+      description: "Solutions shaped by what your business needs.",
+    },
+  ] satisfies Item[],
+  growth: [
+    { title: "Website", description: "Start with a professional place online." },
+    { title: "Online store", description: "Add selling when you are ready." },
+    { title: "Admin panel", description: "Manage everything from one place." },
+    {
+      title: "Cullinos",
+      description: "For restaurants: billing, kitchen, stock and GST.",
+    },
+  ] satisfies Item[],
+  vision: "To make professional technology accessible to every growing business.",
 };
 
 export const cullinosProduct = {
   name: "Cullinos",
   tagline: "Restaurant Operating System",
   description:
-    "Cullinos is Rkyves's all-in-one restaurant platform — POS, kitchen display, floor staff, guest ordering, inventory, and GST billing from one cloud backend.",
+    "Cullinos runs a restaurant from one place: billing, kitchen screens, floor staff, guest ordering, stock and GST.",
   url: "https://cullinos.com",
   features: [
-    "POS & kitchen display (KDS)",
-    "Waiter app & QR guest ordering",
-    "Menu, tables, and unified orders",
-    "Inventory, recipes, and purchasing",
-    "GST-native billing for India",
-    "Offline gateway for unreliable connectivity",
-    "Multi-outlet management for chains",
+    "Billing counter and kitchen screens",
+    "Waiter app and QR ordering for guests",
+    "Menu, tables and orders in one place",
+    "Stock, recipes and purchasing",
+    "GST billing for India",
+    "Keeps working when the connection drops",
+    "Several outlets under one account",
   ],
   pricingUrl: "https://cullinos.com/pricing",
   // Keep in sync with MARKETING_PLANS in the cullinos repo (packages/shared/src/marketing.ts).
@@ -251,15 +236,20 @@ export const cullinosProduct = {
 };
 
 export const serviceInterestOptions = [
-  { value: "", label: "Select a service (optional)" },
-  { value: "websites", label: "Websites & Online Stores" },
-  { value: "admin-panel", label: "Admin Panel" },
-  { value: "integrations", label: "Business Integrations" },
-  { value: "cullinos", label: "Cullinos Restaurant OS" },
-  { value: "erp-pos", label: "ERP / POS Software" },
-  { value: "hosting", label: "Hosting & Infrastructure" },
-  { value: "other", label: "Other / Not sure yet" },
+  { value: "", label: "Choose a service (optional)" },
+  { value: "websites", label: "Websites and online stores" },
+  { value: "admin-panel", label: "Admin panel" },
+  { value: "integrations", label: "Integrations" },
+  { value: "cullinos", label: "Cullinos for restaurants" },
+  { value: "erp-pos", label: "ERP and POS software" },
+  { value: "hosting", label: "Hosting and infrastructure" },
+  { value: "other", label: "Something else, or not sure yet" },
 ];
+
+export function getServiceInterestLabel(value?: string) {
+  if (!value) return "Not specified";
+  return serviceInterestOptions.find((o) => o.value === value)?.label ?? value;
+}
 
 export function getWhatsAppUrl(message?: string) {
   const phone = contactInfo.whatsapp.replace(/\D/g, "");

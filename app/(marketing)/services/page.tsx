@@ -1,71 +1,140 @@
 import type { Metadata } from "next";
-import Hero from "@/components/Hero";
-import { services } from "@/lib/constants";
+import Link from "next/link";
+import ContactBand from "@/components/marketing/ContactBand";
+import PageIntro from "@/components/marketing/PageIntro";
+import Rack from "@/components/marketing/Rack";
+import { buildServices, careItems, hostingService } from "@/lib/constants";
 
 export const metadata: Metadata = {
   title: "Services",
   alternates: { canonical: "/services" },
   description:
-    "Professional websites, e-commerce, admin panels, business integrations, ERP/POS software, and hosting — all from Rkyves.",
+    "Websites, online stores, admin panels, integrations, ERP and POS software, and the hosting, security and backups that keep them running.",
 };
+
+const ports = ["bg-lime", "bg-orange", "bg-sky"];
+const index = [hostingService, ...buildServices];
 
 export default function ServicesPage() {
   return (
     <>
-      <Hero
-        compact
-        title="Our Services"
-        subtitle="From your first website to full business management — Rkyves provides the digital solutions your business needs to grow."
-      />
-
-      <section className="py-16 md:py-24">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="space-y-16">
-            {services.map((service, index) => {
-              const Icon = service.icon;
-              const isEven = index % 2 === 0;
-
-              return (
-                <article
-                  key={service.id}
-                  id={service.id}
-                  className={`scroll-mt-28 grid gap-8 lg:grid-cols-2 lg:items-center ${
-                    !isEven ? "lg:[&>div:first-child]:order-2" : ""
-                  }`}
+      <PageIntro
+        title="We build it, then keep it running."
+        lead="From your first website to the software that runs the business, with the hosting and care underneath."
+      >
+        <nav aria-label="Services on this page" className="mt-9 lg:mt-14">
+          <ul className="rounded-md border-3 border-seam bg-bay p-2 lg:grid lg:grid-cols-5 lg:gap-2">
+            {index.map((service, i) => (
+              <li key={service.id} className="mb-2 last:mb-0 lg:mb-0">
+                <a
+                  href={`#${service.id}`}
+                  className="flex h-full items-center gap-3.5 rounded-sm border-2 border-seam bg-unit px-4 py-3.5 font-display text-lg font-semibold leading-tight text-white hover:border-lime lg:flex-col lg:items-start lg:justify-between lg:gap-8 lg:py-5 lg:text-[1.35rem]"
                 >
-                  <div>
-                    <div className="mb-4 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-                      <Icon className="h-7 w-7" aria-hidden="true" />
-                    </div>
-                    <h2 className="text-2xl font-bold text-foreground md:text-3xl">
-                      {service.title}
-                    </h2>
-                    <p className="mt-4 text-muted leading-relaxed">
-                      {service.description}
-                    </p>
-                  </div>
-                  <div className="rounded-2xl border border-border bg-surface p-6 shadow-sm">
-                    <h3 className="text-sm font-semibold uppercase tracking-wider text-primary">
-                      Capabilities
-                    </h3>
-                    <ul className="mt-4 space-y-3">
-                      {service.features.map((feature) => (
-                        <li
-                          key={feature}
-                          className="flex items-start gap-3 text-foreground/80"
-                        >
-                          <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
-                          {feature}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </article>
-              );
-            })}
+                  <span
+                    className={`h-4 w-7 shrink-0 rounded-[3px] border-3 border-well ${ports[i % ports.length]}`}
+                    aria-hidden="true"
+                  />
+                  {service.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </PageIntro>
+
+      <section
+        id={hostingService.id}
+        className="scroll-mt-18 border-t-2 border-seam bg-ink lg:scroll-mt-21"
+      >
+        <div className="mx-auto max-w-[80rem] px-5 py-16 lg:grid lg:grid-cols-[48.4%_51.6%] lg:py-26">
+          <div className="pb-9 lg:max-w-[28rem]">
+            <h2 className="font-display text-[2.2rem] font-semibold leading-[1.08] text-white lg:text-[3.25rem]">
+              {hostingService.title}
+            </h2>
+            <p className="mt-4 text-xl leading-normal text-mist lg:mt-6">
+              {hostingService.description}
+            </p>
+            <h3 className="mt-7 font-display text-xl font-semibold text-white lg:mt-9">
+              Also included
+            </h3>
+            <ul className="mt-3 space-y-2.5">
+              {hostingService.features.map((feature) => (
+                <Feature key={feature} port="bg-lime border-seam">
+                  {feature}
+                </Feature>
+              ))}
+            </ul>
+            <p className="mt-7 text-mist lg:mt-9">No long-term contract, cancel anytime.</p>
           </div>
+          <Rack title="What we keep running for you" items={careItems} headingLevel="h3" />
         </div>
       </section>
+
+      <div className="bg-ice text-ink">
+        <div className="mx-auto max-w-[80rem] divide-y-3 divide-ink px-5">
+          {buildServices.map((service, i) => (
+            <section
+              key={service.id}
+              id={service.id}
+              className="scroll-mt-18 py-14 lg:grid lg:scroll-mt-21 lg:grid-cols-[48.4%_51.6%] lg:py-22"
+            >
+              <div className="lg:max-w-[29rem]">
+                <h2 className="font-display text-[2.2rem] font-semibold leading-[1.08] lg:text-[3.25rem]">
+                  {service.title}
+                </h2>
+                <p className="mt-4 text-lg leading-normal text-slate lg:mt-6 lg:text-xl">
+                  {service.description}
+                </p>
+                {service.id === "erp-pos" ? (
+                  <p className="mt-5 text-slate lg:text-lg">
+                    For restaurants, we make{" "}
+                    <Link
+                      href="/cullinos"
+                      className="font-medium text-ink underline underline-offset-4 hover:no-underline"
+                    >
+                      Cullinos
+                    </Link>
+                    .
+                  </p>
+                ) : null}
+              </div>
+              <ul className="mt-8 self-start rounded-sm border-3 border-ink lg:mt-1">
+                {service.features.map((feature) => (
+                  <Feature
+                    key={feature}
+                    port={`${ports[(i + 1) % ports.length]} border-ink`}
+                    className="border-b-3 border-ink px-5 py-4 last:border-b-0 lg:px-6.5 lg:text-lg"
+                  >
+                    {feature}
+                  </Feature>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+      </div>
+
+      <ContactBand />
     </>
+  );
+}
+
+function Feature({
+  port,
+  className = "",
+  children,
+}: {
+  port: string;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <li className={`flex items-center gap-3.5 ${className}`}>
+      <span
+        className={`h-4 w-6 shrink-0 rounded-[3px] border-3 ${port}`}
+        aria-hidden="true"
+      />
+      {children}
+    </li>
   );
 }

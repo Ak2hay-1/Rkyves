@@ -2,7 +2,6 @@ import Link from "next/link";
 import RkyvesLogo from "@/components/RkyvesLogo";
 import {
   contactInfo,
-  cullinosProduct,
   getMailtoUrl,
   getTelUrl,
   getWhatsAppUrl,
@@ -12,31 +11,34 @@ import {
 
 type FooterLink = { label: string; href: string };
 
-const footerLinks: Record<string, FooterLink[]> = {
-  Company: [
-    { label: "About", href: "/about" },
-    { label: "Case Studies", href: "/#clients" },
-    { label: "Why Rkyves", href: "/about" },
-    { label: "Contact", href: "/contact" },
-  ],
-  Services: services.map((service) => ({
-    label: service.title,
-    href: `/services#${service.id}`,
-  })),
-  Products: [
-    { label: "Cullinos Restaurant OS", href: "/cullinos" },
-    { label: "cullinos.com", href: cullinosProduct.url },
-  ],
-  "Get in touch": [
-    { label: "Book a Demo", href: "/contact" },
-    { label: contactInfo.email, href: getMailtoUrl() },
-    { label: contactInfo.phone, href: getTelUrl() },
-    { label: "WhatsApp", href: getWhatsAppUrl() },
-  ],
-};
+const columns: { heading: string; links: FooterLink[] }[] = [
+  {
+    heading: "Services",
+    links: services.map((service) => ({
+      label: service.title,
+      href: `/services#${service.id}`,
+    })),
+  },
+  {
+    heading: "Company",
+    links: [
+      { label: "Work", href: "/#clients" },
+      { label: "Cullinos", href: "/cullinos" },
+      { label: "About", href: "/about" },
+      { label: "Contact", href: "/contact" },
+    ],
+  },
+  {
+    heading: "Reach us",
+    links: [
+      { label: contactInfo.phone, href: getTelUrl() },
+      { label: contactInfo.email, href: getMailtoUrl() },
+      { label: "WhatsApp", href: getWhatsAppUrl() },
+    ],
+  },
+];
 
-const linkClass =
-  "footer-link text-sm text-foreground/80 transition-colors hover:text-foreground";
+const linkClass = "inline-block py-2 hover:text-lime lg:py-1.5";
 
 function FooterAnchor({ label, href }: FooterLink) {
   if (href.startsWith("/")) {
@@ -47,12 +49,13 @@ function FooterAnchor({ label, href }: FooterLink) {
     );
   }
 
-  const external = href.startsWith("http");
   return (
     <a
       href={href}
-      className={`${linkClass} break-words`}
-      {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+      className={linkClass}
+      {...(href.startsWith("http")
+        ? { target: "_blank", rel: "noopener noreferrer" }
+        : {})}
     >
       {label}
     </a>
@@ -60,19 +63,25 @@ function FooterAnchor({ label, href }: FooterLink) {
 }
 
 export default function Footer() {
-  const year = new Date().getFullYear();
-
   return (
-    <footer className="border-t border-white/5 pb-28 pt-12 md:py-20">
-      <div className="mx-auto max-w-6xl px-5 sm:px-6">
-        <RkyvesLogo size="lg" />
-
-        <div className="mt-10 grid grid-cols-2 gap-x-6 gap-y-10 md:mt-12 md:grid-cols-4">
-          {Object.entries(footerLinks).map(([heading, links]) => (
-            <div key={heading}>
-              <h3 className="text-sm font-medium text-muted">{heading}</h3>
-              <ul className="mt-4 space-y-3">
-                {links.map((link) => (
+    <footer className="bg-well text-mist">
+      <div className="mx-auto max-w-[80rem] px-5 pb-28 pt-14 lg:pb-10 lg:pt-20">
+        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-[1.4fr_1.3fr_0.8fr_1fr] lg:gap-10">
+          <div>
+            <RkyvesLogo size="lg" />
+            <p className="mt-4">
+              Pronounced “{siteConfig.pronunciation}”.
+              <br />
+              {contactInfo.city}
+            </p>
+          </div>
+          {columns.map((column) => (
+            <div key={column.heading}>
+              <h2 className="font-display text-lg font-semibold text-white">
+                {column.heading}
+              </h2>
+              <ul className="mt-2">
+                {column.links.map((link) => (
                   <li key={link.label}>
                     <FooterAnchor {...link} />
                   </li>
@@ -82,29 +91,22 @@ export default function Footer() {
           ))}
         </div>
 
-        <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-white/5 pt-8 text-center text-xs text-muted sm:flex-row sm:text-left md:mt-12">
+        <div className="mt-10 border-t border-seam pt-5 text-[0.9375rem] sm:flex sm:justify-between lg:mt-14">
           <p>
-            Copyright &copy; {year} {siteConfig.name}. All Rights Reserved
-            <span className="mx-2 hidden sm:inline" aria-hidden="true">
-              ·
-            </span>
-            <a
-              href={cullinosProduct.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="footer-link mt-1 block hover:text-foreground sm:mt-0 sm:inline"
-            >
-              Cullinos, by Rkyves
-            </a>
+            © {new Date().getFullYear()} {siteConfig.name}
           </p>
-          <div className="flex gap-6">
-            <Link href="/privacy" className="footer-link hover:text-foreground">
-              Privacy Policy
-            </Link>
-            <Link href="/terms" className="footer-link hover:text-foreground">
-              Terms &amp; Conditions
-            </Link>
-          </div>
+          <ul className="flex gap-6">
+            <li>
+              <Link href="/privacy" className="inline-block py-2 hover:text-lime sm:py-0">
+                Privacy policy
+              </Link>
+            </li>
+            <li>
+              <Link href="/terms" className="inline-block py-2 hover:text-lime sm:py-0">
+                Terms and conditions
+              </Link>
+            </li>
+          </ul>
         </div>
       </div>
     </footer>
