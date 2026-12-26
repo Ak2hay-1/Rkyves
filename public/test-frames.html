@@ -14,7 +14,7 @@ async function auto(P,W){document.documentElement.style.overflow='hidden';await 
   const c0=document.createElement('div');c0.className='col';c0.style.cssText='width:10px;height:10px';r.append(c0);
   const f=await frame(P,W,800,c0),d0=f.contentDocument,s0=d0.createElement('style');s0.textContent=css;d0.head.append(s0);await wait(300);
   let hmin=800;const full=(()=>{const k=[...d0.querySelectorAll('footer')].pop();return Math.round(k.getBoundingClientRect().bottom+f.contentWindow.scrollY)})();c0.remove();
-  let S=1,n=1;for(;S>.2;S-=.01){n=Math.ceil(full*S/H-0.01);if(n*W*S+(n-1)*16<=1880)break}
+  let S=1,n=1;for(;S>.2;S-=.01){n=Math.ceil(full*S/H-0.01);const last=full*S/H-(n-1);if(n*W*S+(n-1)*16<=1880&&(n===1||last>.3))break}
   const cols=Array.from({length:n},(_,i)=>{const c=document.createElement('div');c.className='col';c.style.cssText=`width:${W*S}px;height:${Math.min(H,full*S-i*H)}px`;r.append(c);return c});
   await Promise.all(cols.map(async(c,i)=>{const f=await frame(P,W,full,c);const d=f.contentDocument,st=d.createElement('style');st.textContent=css+'*{animation-duration:0s!important;animation-delay:0s!important}'+(i<n-1?'.fixed{display:none!important}':'');d.head.append(st);d.querySelectorAll('img').forEach(i=>i.loading='eager');f.style.transform=`translateY(${-i*H}px) scale(${S})`}));
   await wait(2000);document.title='ready'}
