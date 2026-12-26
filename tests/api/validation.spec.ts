@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { createAnonymousApiClient, createOsApiClient } from "../shared/api-client";
+import { testContactPayload } from "../shared/test-data";
 
 test.describe("Validation API @prod-safe", () => {
   test("POST /api/os/auth/login with invalid email returns 400", async () => {
@@ -29,6 +30,16 @@ test.describe("Validation API @prod-safe", () => {
     const api = await createAnonymousApiClient();
     const res = await api.post("/api/contact", { data: {} });
     expect(res.status()).toBe(400);
+    await api.dispose();
+  });
+
+  test("POST /api/contact with the spam trap filled in is refused, not faked as sent", async () => {
+    const api = await createAnonymousApiClient();
+    const res = await api.post("/api/contact", {
+      data: { ...testContactPayload(), leaveEmpty: "https://example.com" },
+    });
+    expect(res.status()).toBe(400);
+    expect((await res.json()).error).toContain("hello@rkyves.com");
     await api.dispose();
   });
 

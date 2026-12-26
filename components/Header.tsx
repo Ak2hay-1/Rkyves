@@ -43,10 +43,10 @@ export default function Header() {
         </nav>
 
         <div className="hidden items-center gap-6 lg:flex">
-          <a href={getTelUrl()} className="text-[1.0625rem] hover:text-lime">
+          <a href={getTelUrl()} className="whitespace-nowrap text-[1.0625rem] hover:text-lime">
             {contactInfo.phone}
           </a>
-          <Link href="/contact" className="btn btn-lime px-5 py-2">
+          <Link href="/contact" className="btn btn-lime whitespace-nowrap px-5 py-2">
             Get in touch
           </Link>
         </div>

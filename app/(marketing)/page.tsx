@@ -51,8 +51,8 @@ export default function HomePage() {
         <section className="relative lg:pb-[270px]">
           <Cables />
           <div className="relative lg:grid lg:grid-cols-[48.4%_51.6%]">
-            <div className="pb-10 pt-7 lg:max-w-[27.5rem] lg:pt-6">
-              <h1 className="font-display text-[3.1rem] font-semibold leading-[1.02] text-white sm:text-6xl xl:text-[4.3rem]">
+            <div className="pb-10 pt-7 lg:max-w-[77%] lg:pt-6">
+              <h1 className="font-display text-[3.1rem] font-semibold leading-[1.02] text-white sm:text-6xl lg:text-[min(5.25vw,4.3rem)]">
                 <span className="block">Building a website is easy.</span>{" "}
                 <span className="block">Keeping it alive is not.</span>
               </h1>
@@ -60,7 +60,7 @@ export default function HomePage() {
                 Rkyves builds websites, online stores and business software, then
                 looks after everything underneath them.
               </p>
-              <div className="mt-6 flex flex-col gap-3 sm:flex-row lg:mt-8">
+              <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap lg:mt-8">
                 <Link href="/contact" className="btn btn-lime">
                   Get in touch
                 </Link>
@@ -86,7 +86,7 @@ export default function HomePage() {
         >
           <h2
             id="clients-title"
-            className="mt-6 font-display text-[2.2rem] font-semibold leading-[1.08] text-white lg:absolute lg:bottom-full lg:left-0 lg:mb-[270px] lg:mt-0 lg:max-w-[27rem] lg:text-[2.6rem]"
+            className="mt-6 font-display text-[2.2rem] font-semibold leading-[1.08] text-white lg:absolute lg:bottom-full lg:left-0 lg:mb-[270px] lg:mt-0 lg:max-w-[37.2%] lg:text-[min(3.3vw,2.6rem)]"
           >
             Open any of these. They are live right now.
           </h2>

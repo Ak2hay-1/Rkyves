@@ -3,7 +3,7 @@ import type { Item } from "@/lib/constants";
 /** Drawn front of a rack unit: vents and lights. Decoration only, it shows no live status. */
 function UnitFront() {
   return (
-    <div className="hidden flex-col items-end gap-3.5 lg:flex" aria-hidden="true">
+    <div className="hidden shrink-0 flex-col items-end gap-3.5 xl:flex" aria-hidden="true">
       <svg width="97" height="56" viewBox="0 0 97 56" className="fill-ink">
         {Array.from({ length: 8 }, (_, i) => (
           <rect key={i} x={i * 13} width="6" height="56" rx="3" />
@@ -77,7 +77,7 @@ export default function Rack({
         {items.map((item) => (
           <li
             key={item.title}
-            className="relative mb-2 flex items-center justify-between gap-4 rounded-sm border-2 border-seam bg-unit px-8 py-4 lg:h-34.5 lg:py-0 lg:pl-10 lg:pr-6"
+            className="relative mb-2 rounded-sm border-2 border-seam bg-unit px-8 py-4 lg:flex lg:h-34.5 lg:items-center lg:justify-between lg:gap-4 lg:py-0 lg:pl-10 lg:pr-6"
           >
             <Screws />
             <div className="max-w-88">
