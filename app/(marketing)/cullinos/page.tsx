@@ -108,17 +108,15 @@ export default function CullinosPage() {
               {cullinosProduct.plans.map((plan) => (
                 <li
                   key={plan.name}
-                  className="flex items-baseline justify-between gap-5 px-5 py-4 lg:px-6"
+                  className="flex flex-wrap items-baseline justify-between gap-x-5 gap-y-0.5 px-5 py-4 lg:px-6"
                 >
-                  <div>
-                    <h3 className="font-display text-xl font-semibold leading-tight lg:text-[1.45rem]">
-                      {plan.name}
-                    </h3>
-                    <p className="mt-0.5 text-slate">{plan.limits}</p>
-                  </div>
-                  <p className="shrink-0 font-display text-xl font-semibold lg:text-[1.45rem]">
+                  <h3 className="font-display text-xl font-semibold leading-tight lg:text-[1.45rem]">
+                    {plan.name}
+                  </h3>
+                  <p className="font-display text-xl font-semibold lg:text-[1.45rem]">
                     {plan.price}
                   </p>
+                  <p className="w-full text-slate">{plan.limits}</p>
                 </li>
               ))}
             </ul>

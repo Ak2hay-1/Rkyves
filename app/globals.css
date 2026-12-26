@@ -179,6 +179,10 @@ html {
     text-underline-offset: 0.2em;
   }
 
+  .legal a[href^="tel:"] {
+    white-space: nowrap;
+  }
+
   .legal a:hover {
     text-decoration: none;
   }
