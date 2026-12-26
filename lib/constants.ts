@@ -236,7 +236,7 @@ export const cullinosProduct = {
 };
 
 export const serviceInterestOptions = [
-  { value: "", label: "Choose a service (optional)" },
+  { value: "", label: "Choose a service" },
   { value: "websites", label: "Websites and online stores" },
   { value: "admin-panel", label: "Admin panel" },
   { value: "integrations", label: "Integrations" },

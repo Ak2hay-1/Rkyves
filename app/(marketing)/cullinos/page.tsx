@@ -17,6 +17,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/cullinos" },
 };
 
+const demoMessage = "Hello Rkyves, I'd like a Cullinos demo.";
 const cullinosSite = work.find((item) => item.id === "cullinos")!;
 
 export default function CullinosPage() {
@@ -49,7 +50,7 @@ export default function CullinosPage() {
           <ul className="mt-6 flex flex-wrap gap-x-7 gap-y-1 text-mist">
             <li>
               <a
-                href={getWhatsAppUrl("Hello Rkyves, I'd like a Cullinos demo.")}
+                href={getWhatsAppUrl(demoMessage)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-block py-2 hover:text-lime"
@@ -136,7 +137,10 @@ export default function CullinosPage() {
         </div>
       </div>
 
-      <ContactBand title="Tell us about your restaurant, and we will show you Cullinos." />
+      <ContactBand
+        title="Tell us about your restaurant, and we will show you Cullinos."
+        whatsappMessage={demoMessage}
+      />
     </>
   );
 }

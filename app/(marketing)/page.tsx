@@ -48,7 +48,7 @@ export default function HomePage() {
       />
 
       <div className="mx-auto max-w-[80rem] px-5 pb-16 lg:pb-26">
-        <section className="relative lg:pb-[270px]">
+        <section className="relative lg:mt-4 lg:pb-[270px]">
           <Cables />
           <div className="relative lg:grid lg:grid-cols-[48.4%_51.6%]">
             <div className="pb-10 pt-7 lg:max-w-[77%] lg:pt-6">

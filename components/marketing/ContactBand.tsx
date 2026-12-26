@@ -4,8 +4,10 @@ import { contactInfo, getWhatsAppUrl } from "@/lib/constants";
 /** Closing call to action used at the foot of the public pages. */
 export default function ContactBand({
   title = "Tell us what you need built, or what you need looked after.",
+  whatsappMessage,
 }: {
   title?: string;
+  whatsappMessage?: string;
 }) {
   return (
     <section className="bg-lime text-ink">
@@ -18,7 +20,7 @@ export default function ContactBand({
             Send a message
           </Link>
           <a
-            href={getWhatsAppUrl()}
+            href={getWhatsAppUrl(whatsappMessage)}
             target="_blank"
             rel="noopener noreferrer"
             className="btn btn-ink-outline"
