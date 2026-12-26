@@ -24,7 +24,7 @@ const fieldOrder: (keyof ContactFormData)[] = [
 ];
 
 const inputClass =
-  "mt-2 block w-full rounded-[3px] border-2 border-[#5f8f92] bg-white px-4 py-3 text-lg text-ink placeholder:text-[#5a7476] hover:border-ink focus:border-ink aria-invalid:border-[#b3261e]";
+  "mt-2 block w-full scroll-mt-32 rounded-[3px] border-2 border-[#5f8f92] bg-white px-4 py-3 text-lg text-ink placeholder:text-[#5a7476] hover:border-ink focus:border-ink aria-invalid:border-[#b3261e]";
 
 const fallbackError = `Your message could not be sent. Please email ${contactInfo.email} or use WhatsApp instead.`;
 
@@ -59,7 +59,13 @@ export default function ContactForm() {
       }
       setErrors(fieldErrors);
       const firstInvalid = fieldOrder.find((field) => fieldErrors[field]);
-      if (firstInvalid) document.getElementById(firstInvalid)?.focus();
+      const input = firstInvalid && document.getElementById(firstInvalid);
+      if (input) {
+        // The header sticks to the top, so centre the field instead of
+        // letting focus() scroll it to just behind the header.
+        input.focus({ preventScroll: true });
+        input.scrollIntoView({ block: "center" });
+      }
       return;
     }
 
