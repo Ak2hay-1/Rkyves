@@ -1,149 +1,189 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
-import LandingHero from "@/components/LandingHero";
-import SurfaceVsDepth from "@/components/SurfaceVsDepth";
-import TrustedBy from "@/components/TrustedBy";
-import ClientShowcase from "@/components/ClientShowcase";
-import FeatureShowcase from "@/components/FeatureShowcase";
-import BentoGrid from "@/components/BentoGrid";
-import Testimonials from "@/components/Testimonials";
-import SectionHeading from "@/components/SectionHeading";
-import ServiceCard from "@/components/ServiceCard";
-import Reveal from "@/components/motion/Reveal";
+import Cables from "@/components/marketing/Cables";
+import ContactBand from "@/components/marketing/ContactBand";
+import ProjectSteps from "@/components/marketing/ProjectSteps";
+import Rack from "@/components/marketing/Rack";
+import SiteWindow from "@/components/marketing/SiteWindow";
 import {
-  approachItems,
-  cullinosProduct,
-  services,
+  aboutContent,
+  buildServices,
+  careItems,
+  contactInfo,
+  projectSteps,
   siteConfig,
-  surfaceVsDepth,
-  whyRkyves,
 } from "@/lib/constants";
+import { work } from "@/lib/work";
 
 export const metadata: Metadata = {
   title: siteConfig.tagline,
   description: siteConfig.description,
   alternates: { canonical: "/" },
-  openGraph: {
-    title: `${siteConfig.name} — ${siteConfig.tagline}`,
-    description: siteConfig.description,
-    url: siteConfig.url,
-  },
 };
 
-const orderedServices = [
-  ...services.filter((s) => s.id === "hosting"),
-  ...services.filter((s) => s.id !== "hosting"),
+const organization = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: siteConfig.name,
+  url: siteConfig.url,
+  description: siteConfig.description,
+  email: contactInfo.email,
+  telephone: contactInfo.phone,
+  address: { "@type": "PostalAddress", addressLocality: "Mumbai", addressCountry: "IN" },
+};
+
+/** Where each cable ends above its site window, matching Cables.tsx. */
+const plugs = [
+  "bg-lime lg:left-[25.9%]",
+  "bg-orange lg:left-1/2",
+  "bg-sky lg:left-[73.9%]",
 ];
 
 export default function HomePage() {
   return (
     <>
-      <LandingHero />
-      <SurfaceVsDepth />
-      <TrustedBy />
-      <ClientShowcase />
-      <FeatureShowcase />
-      <BentoGrid />
-      <Testimonials />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(organization) }}
+      />
 
-      <section id="services" className="py-16 md:py-24">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <Reveal>
-            <SectionHeading
-              title={surfaceVsDepth.servicesHeading}
-              subtitle={surfaceVsDepth.servicesSubheading}
-            />
-          </Reveal>
-          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {orderedServices.map((service, index) => (
-              <Reveal key={service.id} delay={index * 0.05}>
-                <ServiceCard service={service} />
-              </Reveal>
-            ))}
+      <div className="mx-auto max-w-[80rem] px-5 pb-16 lg:pb-26">
+        <section className="relative lg:mt-4 lg:pb-[270px]">
+          <Cables />
+          <div className="relative lg:grid lg:grid-cols-[48.4%_51.6%]">
+            <div className="pb-10 pt-7 lg:max-w-[77%] lg:pt-6">
+              <h1 className="font-display text-[3.1rem] font-semibold leading-[1.02] text-white sm:text-6xl lg:text-[min(5.25vw,4.3rem)]">
+                <span className="block">Building a website is easy.</span>{" "}
+                <span className="block">Keeping it alive is not.</span>
+              </h1>
+              <p className="mt-5 max-w-[34rem] text-xl leading-normal text-mist lg:mt-6 lg:text-[1.3rem]">
+                Rkyves builds websites, online stores and business software, then
+                looks after everything underneath them.
+              </p>
+              <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap lg:mt-8">
+                <Link href="/contact" className="btn btn-lime">
+                  Get in touch
+                </Link>
+                <Link href="/services" className="btn btn-outline">
+                  See our services
+                </Link>
+              </div>
+              <p className="mt-5 text-mist">No long-term contract, cancel anytime.</p>
+            </div>
+            <Rack title="What we keep running for you" items={careItems} />
           </div>
-          <p className="mt-8 text-center text-sm text-muted">
-            Running a restaurant? Try{" "}
-            <a
-              href={cullinosProduct.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-medium text-foreground underline underline-offset-4 hover:text-primary"
+          <div className="flex gap-3.5 pl-10 lg:hidden" aria-hidden="true">
+            <span className="h-13 w-2.5 bg-lime" />
+            <span className="h-13 w-2.5 bg-orange" />
+            <span className="h-13 w-2.5 bg-sky" />
+          </div>
+        </section>
+
+        <section
+          id="clients"
+          aria-labelledby="clients-title"
+          className="relative scroll-mt-20 lg:scroll-mt-[29rem]"
+        >
+          <h2
+            id="clients-title"
+            className="mt-6 font-display text-[2.2rem] font-semibold leading-[1.08] text-white lg:absolute lg:bottom-full lg:left-0 lg:mb-[270px] lg:mt-0 lg:max-w-[37.2%] lg:text-[min(3.3vw,2.6rem)]"
+          >
+            Open any of these. They are live right now.
+          </h2>
+          <ul className="mt-11 grid gap-12 md:grid-cols-3 md:gap-6 lg:mt-0 lg:gap-10">
+            {work.map((item, index) => (
+              <li key={item.id} className="group relative">
+                <span
+                  className={`absolute -top-4 left-10 h-5 w-7 rounded-t-[3px] lg:-top-5 lg:h-6 lg:w-8.5 lg:-translate-x-1/2 ${plugs[index]}`}
+                  aria-hidden="true"
+                />
+                <SiteWindow
+                  item={item}
+                  sizes="(min-width: 1280px) 387px, (min-width: 768px) 32vw, 100vw"
+                  className="relative group-hover:border-lime"
+                />
+                <h3 className="mt-4 font-display text-[1.45rem] font-semibold leading-tight text-white lg:mt-5 lg:text-[1.7rem]">
+                  <a
+                    href={item.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="after:absolute after:inset-0 group-hover:text-lime"
+                  >
+                    {item.name}
+                  </a>
+                </h3>
+                <p className="mt-1.5 text-mist">{item.description}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+
+      <section id="services" className="scroll-mt-18 bg-ice text-ink lg:scroll-mt-21">
+        <div className="mx-auto max-w-[80rem] px-5 py-16 lg:py-26">
+          <h2 className="font-display text-[2.2rem] font-semibold leading-[1.08] lg:text-[3.25rem]">
+            What we build
+          </h2>
+          <ul className="mt-7 divide-y-3 divide-ink rounded-sm border-3 border-ink md:grid md:grid-cols-2 md:divide-y-0 lg:mt-11 lg:grid-cols-4">
+            {buildServices.map((service) => (
+              <li
+                key={service.id}
+                className="md:[&:nth-child(-n+2)]:border-b-3 md:odd:border-r-3 lg:[&:nth-child(-n+2)]:border-b-0 lg:[&:nth-child(-n+3)]:border-r-3"
+              >
+                <Link
+                  href={`/services#${service.id}`}
+                  className="block h-full px-5 py-6 hover:bg-white lg:px-6.5 lg:pb-10 lg:pt-7.5"
+                >
+                  <h3 className="font-display text-[1.45rem] font-semibold leading-[1.1] lg:min-h-16 lg:text-[1.7rem]">
+                    {service.title}
+                  </h3>
+                  <p className="mt-1.5 text-slate lg:mt-3.5 lg:text-lg lg:leading-normal">
+                    {service.shortDescription}
+                  </p>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-7 text-slate lg:text-lg">
+            Running a restaurant?{" "}
+            <Link
+              href="/cullinos"
+              className="font-medium text-ink underline underline-offset-4 hover:no-underline"
             >
-              Cullinos, by Rkyves
-            </a>
+              See what Cullinos does
+            </Link>
             .
           </p>
         </div>
       </section>
 
-      <section className="py-16 md:py-24">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <Reveal>
-            <div className="bento-card grid gap-10 p-8 md:grid-cols-2 md:p-12 lg:p-16">
-            <div>
-              <h2 className="text-3xl font-bold tracking-tight md:text-4xl">
-                {whyRkyves.title}
-              </h2>
-              <div className="mt-6 space-y-4 leading-relaxed text-muted">
-                {whyRkyves.paragraphs.map((paragraph) => (
-                  <p key={paragraph.slice(0, 40)}>{paragraph}</p>
-                ))}
-              </div>
-            </div>
-            <div className="bento-card p-8">
-              <p className="text-sm font-medium text-primary">
-                Our Approach
-              </p>
-              <p className="mt-3 text-2xl font-bold text-foreground">
-                Your Business &rarr; Our Technology &rarr; Your Growth
-              </p>
-              <ul className="mt-6 space-y-3">
-                {approachItems.map((item) => (
-                  <li key={item} className="flex items-start gap-3 text-sm text-muted-light">
-                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            </div>
-          </Reveal>
-        </div>
-      </section>
+      <div className="mx-auto max-w-[80rem] px-5 py-16 lg:py-26">
+        <section>
+          <h2 className="font-display text-[2.2rem] font-semibold leading-[1.08] text-white lg:text-[3.25rem]">
+            How a project runs
+          </h2>
+          <ProjectSteps steps={projectSteps} />
+        </section>
 
-      <section className="pb-24 pt-8 md:pb-32">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <Reveal>
-            <div className="bento-card relative overflow-hidden px-8 py-12 text-center md:px-16 md:py-16">
-            <div className="pointer-events-none absolute inset-0 chart-glow" />
-            <div className="relative">
-              <h2 className="text-3xl font-bold text-foreground md:text-4xl">
-                {surfaceVsDepth.ctaHeading}
-              </h2>
-              <p className="mx-auto mt-4 max-w-xl text-muted">
-                {surfaceVsDepth.ctaSubheading}
-              </p>
-              <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
-                <Link
-                  href="/contact"
-                  className="pill-btn-filled inline-flex min-h-12 items-center gap-2 px-7 py-3 text-sm font-medium text-foreground"
-                >
-                  Contact Us
-                  <ChevronRight className="h-4 w-4" />
-                </Link>
-                <Link
-                  href="/about"
-                  className="pill-btn inline-flex min-h-12 items-center px-7 py-3 text-sm font-medium text-muted-light hover:text-foreground"
-                >
-                  Learn About Us
-                </Link>
-              </div>
-            </div>
-            </div>
-          </Reveal>
-        </div>
-      </section>
+        <section className="mt-12 border-t-2 border-seam pt-12 lg:mt-24 lg:grid lg:grid-cols-[1fr_1.1fr] lg:gap-16 lg:pt-22">
+          <h2 className="max-w-[17ch] font-display text-[2.2rem] font-semibold leading-[1.08] text-white lg:text-[3.25rem]">
+            {aboutContent.promise}
+          </h2>
+          <div className="mt-4 text-xl leading-normal text-mist lg:mt-1.5 lg:text-[1.35rem]">
+            <p>{aboutContent.founder}</p>
+            <p className="mt-5">
+              <Link
+                href="/about"
+                className="font-medium text-white underline underline-offset-4 hover:text-lime"
+              >
+                More about Rkyves
+              </Link>
+            </p>
+          </div>
+        </section>
+      </div>
+
+      <ContactBand />
     </>
   );
 }

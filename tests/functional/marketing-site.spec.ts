@@ -49,14 +49,64 @@ test.describe("Marketing site QA @prod-safe", () => {
     expect(h1).not.toContain("..");
   });
 
-  test("home has no Lotus Leaf testimonial and links Cullinos", async ({ page }) => {
+  test("home links the live client sites", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByText("Lotus Leaf Cafe")).toHaveCount(0);
-    const main = page.locator("main");
-    await expect(main.getByRole("link", { name: "Cullinos, by Rkyves" })).toHaveAttribute(
-      "href",
-      /cullinos\.com/
+    const work = page.locator("#clients");
+    for (const [name, href] of [
+      ["Cullinos", /cullinos\.com/],
+      ["Jerzyfy", /jerzyfy\.in/],
+      ["Yathartha Foods", /yatharthafoods\.in/],
+    ] as const) {
+      await expect(work.getByRole("link", { name })).toHaveAttribute("href", href);
+    }
+  });
+
+  test("home has a share picture", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+      "content",
+      /opengraph-image/
     );
+  });
+
+  test("menu does not cover the page title", async ({ page }) => {
+    for (const width of [375, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      for (const path of ["/", "/services", "/about", "/contact", "/cullinos"]) {
+        await page.goto(path);
+        const header = await page.locator("header").first().boundingBox();
+        const title = await page.locator("h1").first().boundingBox();
+        expect(title!.y, `${path} at ${width}px`).toBeGreaterThanOrEqual(
+          header!.y + header!.height
+        );
+      }
+    }
+  });
+
+  test("mobile menu opens, closes with Escape and leads to a page", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 740 });
+    await page.goto("/");
+    const menu = page.locator("#mobile-menu");
+    await expect(menu).toBeHidden();
+    await page.getByRole("button", { name: "Menu" }).click();
+    await expect(menu).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(menu).toBeHidden();
+    await page.getByRole("button", { name: "Menu" }).click();
+    await menu.getByRole("link", { name: "Services" }).click();
+    await expect(page).toHaveURL(/\/services$/);
+    await expect(menu).toBeHidden();
+  });
+
+  test("no page scrolls sideways on a phone", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    for (const path of ["/", "/services", "/about", "/contact", "/cullinos", "/privacy", "/terms"]) {
+      await page.goto(path);
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+      );
+      expect(overflow, path).toBeLessThanOrEqual(0);
+    }
   });
 
   test("/cullinos shows current prices excl. GST and correct contacts", async ({ page }) => {
@@ -79,19 +129,19 @@ test.describe("Marketing site QA @prod-safe", () => {
     await expect(page.locator('a[href^="mailto:hello@rkyves.com"]').first()).toBeVisible();
   });
 
-  test("footer links case studies, services and Cullinos", async ({ page }) => {
+  test("footer links work, services and Cullinos", async ({ page }) => {
     await page.goto("/about");
     const footer = page.locator("footer");
-    await expect(footer.getByRole("link", { name: "Case Studies" })).toHaveAttribute(
+    await expect(footer.getByRole("link", { name: "Work" })).toHaveAttribute(
       "href",
       "/#clients"
     );
     await expect(
-      footer.getByRole("link", { name: "Professional Websites & Online Stores" })
+      footer.getByRole("link", { name: "Websites and online stores" })
     ).toHaveAttribute("href", "/services#websites");
-    await expect(footer.getByRole("link", { name: "Cullinos, by Rkyves" })).toHaveAttribute(
+    await expect(footer.getByRole("link", { name: "Cullinos" })).toHaveAttribute(
       "href",
-      /cullinos\.com/
+      "/cullinos"
     );
   });
 

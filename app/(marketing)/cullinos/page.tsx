@@ -1,4 +1,7 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+import ContactBand from "@/components/marketing/ContactBand";
+import SiteWindow from "@/components/marketing/SiteWindow";
 import {
   contactInfo,
   cullinosProduct,
@@ -6,128 +9,136 @@ import {
   getTelUrl,
   getWhatsAppUrl,
 } from "@/lib/constants";
-import Reveal from "@/components/motion/Reveal";
-import { Stagger, StaggerItem } from "@/components/motion/Stagger";
+import { work } from "@/lib/work";
 
-export const metadata = {
-  title: "Cullinos — Restaurant Operating System by Rkyves",
+export const metadata: Metadata = {
+  title: "Cullinos: restaurant software",
   description: cullinosProduct.description,
   alternates: { canonical: "/cullinos" },
 };
 
+const demoMessage = "Hello Rkyves, I'd like a Cullinos demo.";
+const cullinosSite = work.find((item) => item.id === "cullinos")!;
+
 export default function CullinosPage() {
   return (
-    <div className="py-16 md:py-24">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <Reveal>
-          <div
-            className="relative overflow-hidden rounded-3xl border border-border bg-surface p-8 md:p-12"
-            style={{ borderColor: "#D4A01733" }}
-          >
-            <div
-              className="pointer-events-none absolute inset-0 opacity-40"
-              style={{
-                background:
-                  "radial-gradient(ellipse 60% 50% at 80% 20%, rgba(212,160,23,0.15), transparent 70%)",
-              }}
-            />
-            <div className="relative">
-              <p className="text-sm font-medium" style={{ color: "#D4A017" }}>
-                Product by Rkyves
-              </p>
-              <h1 className="mt-2 text-4xl font-bold tracking-tight md:text-5xl">
-                {cullinosProduct.name}
-              </h1>
-              <p className="mt-2 text-xl text-muted">{cullinosProduct.tagline}</p>
-              <p className="mt-6 max-w-2xl text-lg text-muted-light">
-                {cullinosProduct.description}
-              </p>
-              <div className="mt-8 flex flex-wrap gap-4">
-                <Link href="/contact" className="pill-btn-filled">
-                  Book a Cullinos demo
-                </Link>
-                <a
-                  href={cullinosProduct.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="pill-btn"
-                >
-                  Visit cullinos.com
-                </a>
-                <a
-                  href={getWhatsAppUrl("Hello Rkyves, I'd like a Cullinos demo.")}
-                  className="pill-btn"
-                >
-                  WhatsApp
-                </a>
-              </div>
-              <p className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
-                <a href={getTelUrl()} className="hover:text-foreground">
-                  {contactInfo.phone}
-                </a>
-                <a
-                  href={getMailtoUrl("Cullinos enquiry")}
-                  className="hover:text-foreground"
-                >
-                  {contactInfo.email}
-                </a>
-              </p>
-            </div>
+    <>
+      <section className="mx-auto max-w-[80rem] px-5 pb-16 pt-8 lg:grid lg:grid-cols-[1fr_1.15fr] lg:items-center lg:gap-16 lg:pb-26 lg:pt-14">
+        <div>
+          <h1 className="font-display text-[3.1rem] font-semibold leading-[1.02] text-white sm:text-6xl lg:text-7xl">
+            {cullinosProduct.name}
+          </h1>
+          <p className="mt-2 font-display text-2xl font-semibold text-lime lg:text-[1.75rem]">
+            {cullinosProduct.tagline}
+          </p>
+          <p className="mt-5 max-w-[34rem] text-xl leading-normal text-mist lg:mt-6">
+            {cullinosProduct.description} Made by Rkyves.
+          </p>
+          <div className="mt-7 flex flex-col gap-3 sm:flex-row lg:mt-8">
+            <Link href="/contact" className="btn btn-lime">
+              Book a demo
+            </Link>
+            <a
+              href={cullinosProduct.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-outline"
+            >
+              Visit cullinos.com
+            </a>
           </div>
-        </Reveal>
+          <ul className="mt-6 flex flex-wrap gap-x-7 gap-y-1 text-mist">
+            <li>
+              <a
+                href={getWhatsAppUrl(demoMessage)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-block py-2 hover:text-lime"
+              >
+                WhatsApp
+              </a>
+            </li>
+            <li>
+              <a href={getTelUrl()} className="inline-block py-2 hover:text-lime">
+                {contactInfo.phone}
+              </a>
+            </li>
+            <li>
+              <a
+                href={getMailtoUrl("Cullinos enquiry")}
+                className="inline-block py-2 hover:text-lime"
+              >
+                {contactInfo.email}
+              </a>
+            </li>
+          </ul>
+        </div>
+        <SiteWindow
+          item={cullinosSite}
+          sizes="(min-width: 1280px) 628px, (min-width: 1024px) 50vw, 100vw"
+          loading="eager"
+          className="mt-10 lg:mt-0"
+        />
+      </section>
 
-        <div className="mt-16 grid gap-6 md:grid-cols-2">
-          <Reveal>
-            <h2 className="text-2xl font-bold">Everything in one platform</h2>
-            <ul className="mt-6 space-y-3 text-muted-light">
-              {cullinosProduct.features.map((f) => (
-                <li key={f} className="flex gap-2">
-                  <span style={{ color: "#D4A017" }}>✓</span> {f}
+      <div className="bg-ice text-ink">
+        <div className="mx-auto max-w-[80rem] px-5 py-16 lg:grid lg:grid-cols-2 lg:gap-16 lg:py-26">
+          <section>
+            <h2 className="font-display text-[2.2rem] font-semibold leading-[1.08] lg:text-[3.25rem]">
+              What it does
+            </h2>
+            <ul className="mt-7 divide-y-3 divide-ink rounded-sm border-3 border-ink lg:mt-10">
+              {cullinosProduct.features.map((feature) => (
+                <li key={feature} className="flex items-center gap-3.5 px-5 py-4 lg:px-6 lg:text-lg">
+                  <span
+                    className="h-4 w-6 shrink-0 rounded-[3px] border-3 border-ink bg-orange"
+                    aria-hidden="true"
+                  />
+                  {feature}
                 </li>
               ))}
             </ul>
-          </Reveal>
-          <Reveal delay={0.1}>
-            <h2 className="text-2xl font-bold">Plans</h2>
-            <Stagger className="mt-6 space-y-4">
+          </section>
+
+          <section className="mt-16 lg:mt-0">
+            <h2 className="font-display text-[2.2rem] font-semibold leading-[1.08] lg:text-[3.25rem]">
+              Plans
+            </h2>
+            <ul className="mt-7 divide-y-3 divide-ink rounded-sm border-3 border-ink lg:mt-10">
               {cullinosProduct.plans.map((plan) => (
-                <StaggerItem key={plan.name}>
-                  <div className="rounded-2xl border border-border bg-surface p-5">
-                    <div className="flex items-start justify-between">
-                      <h3 className="font-semibold">{plan.name}</h3>
-                      <span className="font-medium" style={{ color: "#D4A017" }}>
-                        {plan.price}
-                      </span>
-                    </div>
-                    <p className="mt-2 text-sm text-muted">{plan.limits}</p>
-                  </div>
-                </StaggerItem>
+                <li
+                  key={plan.name}
+                  className="flex flex-wrap items-baseline justify-between gap-x-5 gap-y-0.5 px-5 py-4 lg:px-6"
+                >
+                  <h3 className="font-display text-xl font-semibold leading-tight lg:text-[1.45rem]">
+                    {plan.name}
+                  </h3>
+                  <p className="font-display text-xl font-semibold lg:text-[1.45rem]">
+                    {plan.price}
+                  </p>
+                  <p className="w-full text-slate">{plan.limits}</p>
+                </li>
               ))}
-            </Stagger>
-            <p className="mt-4 text-sm text-muted">
+            </ul>
+            <p className="mt-5 text-slate">
               All prices per month, excl. GST.{" "}
               <a
                 href={cullinosProduct.pricingUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover:text-primary underline"
+                className="font-medium text-ink underline underline-offset-4 hover:no-underline"
               >
                 Full plan details on cullinos.com
               </a>
             </p>
-          </Reveal>
+          </section>
         </div>
-
-        <Reveal className="mt-12 text-center" delay={0.15}>
-          <p className="text-sm text-muted">
-            Cullinos is built by{" "}
-            <Link href="/about" className="hover:text-primary">
-              Rkyves
-            </Link>{" "}
-            — technology built around your business.
-          </p>
-        </Reveal>
       </div>
-    </div>
+
+      <ContactBand
+        title="Tell us about your restaurant, and we will show you Cullinos."
+        whatsappMessage={demoMessage}
+      />
+    </>
   );
 }

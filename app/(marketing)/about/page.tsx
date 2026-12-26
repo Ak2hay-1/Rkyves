@@ -1,118 +1,82 @@
 import type { Metadata } from "next";
-import Hero from "@/components/Hero";
-import SectionHeading from "@/components/SectionHeading";
-import {
-  aboutContent,
-  approachItems,
-  siteConfig,
-  whyRkyves,
-} from "@/lib/constants";
+import ContactBand from "@/components/marketing/ContactBand";
+import PageIntro from "@/components/marketing/PageIntro";
+import ProjectSteps from "@/components/marketing/ProjectSteps";
+import { aboutContent, siteConfig } from "@/lib/constants";
 
 export const metadata: Metadata = {
   title: "About",
   alternates: { canonical: "/about" },
   description:
-    "Learn about Rkyves — a technology company building accessible digital solutions for growing businesses.",
+    "Rkyves is a technology company in Mumbai that builds websites and business software, and stays to keep them working.",
 };
 
 export default function AboutPage() {
   return (
     <>
-      <Hero
-        compact
-        title="About Rkyves"
-        subtitle="We build technology that understands how your business actually operates — and grows with you."
+      <PageIntro
+        title="Technology built around your business."
+        lead={aboutContent.founder}
       />
 
-      <section className="py-16 md:py-24">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-3xl">
-            <h2 className="text-3xl font-bold text-foreground">
-              {aboutContent.whatIs.title}
+      <section className="bg-ice text-ink">
+        <div className="mx-auto max-w-[80rem] px-5 py-16 lg:py-26">
+          <div className="lg:grid lg:grid-cols-[1fr_1.1fr] lg:gap-16">
+            <h2 className="max-w-[17ch] font-display text-[2.2rem] font-semibold leading-[1.08] lg:text-[3.25rem]">
+              {aboutContent.promise}
             </h2>
-            <div className="mt-6 space-y-4 text-muted leading-relaxed text-lg">
-              {aboutContent.whatIs.paragraphs.map((paragraph) => (
-                <p key={paragraph.slice(0, 40)}>{paragraph}</p>
+            <div className="mt-5 space-y-5 text-lg leading-normal text-slate lg:mt-1.5 lg:text-xl">
+              {aboutContent.why.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
               ))}
             </div>
           </div>
-        </div>
-      </section>
 
-      <section className="bg-surface py-16 md:py-24 border-y border-border">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-3xl">
-            <h2 className="text-3xl font-bold text-foreground">
-              {whyRkyves.title}
-            </h2>
-            <div className="mt-6 space-y-4 text-muted leading-relaxed">
-              {whyRkyves.paragraphs.map((paragraph) => (
-                <p key={paragraph.slice(0, 40)}>{paragraph}</p>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="py-16 md:py-24">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <SectionHeading
-            title="Our Approach"
-            subtitle="Your Business → Our Technology → Your Growth"
-          />
-          <div className="mx-auto grid max-w-4xl gap-4 sm:grid-cols-2">
-            {approachItems.map((item) => (
-              <div
-                key={item}
-                className="rounded-xl border border-border bg-surface p-5 shadow-sm"
-              >
-                <span className="mr-2 inline-block h-2 w-2 rounded-full bg-primary" />
-                <span className="text-foreground">{item}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="bg-navy py-16 md:py-24">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-3xl font-bold text-white md:text-4xl">
-            {aboutContent.vision.title}
+          <h2 className="mt-16 font-display text-[2.2rem] font-semibold leading-[1.08] lg:mt-26 lg:text-[3.25rem]">
+            How we work
           </h2>
-          <blockquote className="mx-auto mt-6 max-w-2xl text-xl font-medium text-white/90 md:text-2xl">
-            &ldquo;{aboutContent.vision.quote}&rdquo;
-          </blockquote>
-          <p className="mx-auto mt-6 max-w-2xl text-white/70 leading-relaxed">
-            {aboutContent.vision.description}
-          </p>
+          <ul className="mt-7 grid gap-[3px] rounded-sm border-3 border-ink bg-ink sm:grid-cols-2 lg:mt-11 lg:grid-cols-3">
+            {aboutContent.approach.map((item) => (
+              <li key={item.title} className="bg-ice px-5 py-6 lg:px-6.5 lg:pb-9 lg:pt-7.5">
+                <h3 className="font-display text-[1.45rem] font-semibold leading-tight lg:text-[1.7rem]">
+                  {item.title}
+                </h3>
+                <p className="mt-1.5 text-slate lg:mt-2.5 lg:text-lg">{item.description}</p>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
-      <section className="py-16 md:py-24">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <SectionHeading
-            title="Growing With Your Business"
-            subtitle="Start simple. Scale when you're ready."
-          />
-          <div className="mx-auto grid max-w-4xl gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {aboutContent.ecosystem.map((item, index) => (
-              <div
-                key={item.step}
-                className="relative rounded-2xl border border-border bg-surface p-6 text-center shadow-sm"
-              >
-                <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-primary text-sm font-bold text-white">
-                  {index + 1}
-                </span>
-                <h3 className="mt-4 font-semibold text-foreground">{item.step}</h3>
-                <p className="mt-2 text-sm text-muted">{item.description}</p>
-              </div>
-            ))}
+      <div className="mx-auto max-w-[80rem] px-5 py-16 lg:py-26">
+        <section>
+          <h2 className="max-w-[24ch] font-display text-[2.2rem] font-semibold leading-[1.08] text-white lg:text-[3.25rem]">
+            Start with a website. Add the rest when you need it.
+          </h2>
+          <ProjectSteps steps={aboutContent.growth} />
+        </section>
+
+        <section className="mt-12 border-t-2 border-seam pt-12 lg:mt-24 lg:grid lg:grid-cols-[1fr_1.1fr] lg:gap-16 lg:pt-22">
+          <div>
+            <h2 className="font-display text-[2.2rem] font-semibold leading-[1.08] text-white lg:text-[3.25rem]">
+              Where we are heading
+            </h2>
+            <p className="mt-4 text-xl leading-normal text-mist lg:mt-6">
+              {aboutContent.vision}
+            </p>
           </div>
-          <p className="mx-auto mt-10 max-w-2xl text-center text-lg font-medium text-foreground">
-            {siteConfig.tagline}
-          </p>
-        </div>
-      </section>
+          <div className="mt-12 lg:mt-0">
+            <h2 className="font-display text-[2.2rem] font-semibold leading-[1.08] text-white lg:text-[3.25rem]">
+              How to say it
+            </h2>
+            <p className="mt-4 text-xl leading-normal text-mist lg:mt-6">
+              {siteConfig.name} is pronounced “{siteConfig.pronunciation}”.
+            </p>
+          </div>
+        </section>
+      </div>
+
+      <ContactBand />
     </>
   );
 }

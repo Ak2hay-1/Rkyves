@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Mail, MessageCircle, Phone } from "lucide-react";
-import Hero from "@/components/Hero";
 import ContactForm from "@/components/ContactForm";
+import PageIntro from "@/components/marketing/PageIntro";
 import {
   contactInfo,
   getMailtoUrl,
@@ -12,93 +12,73 @@ import {
 export const metadata: Metadata = {
   title: "Contact",
   description:
-    "Get in touch with Rkyves. Send us a message, email us, or chat on WhatsApp to discuss your project.",
+    "Send Rkyves a message, or reach us on WhatsApp, by phone or by email, to talk about a website, business software or hosting.",
   alternates: { canonical: "/contact" },
 };
+
+const channels = [
+  {
+    label: "WhatsApp",
+    value: contactInfo.phone,
+    href: getWhatsAppUrl(),
+    icon: MessageCircle,
+    external: true,
+  },
+  { label: "Call", value: contactInfo.phone, href: getTelUrl(), icon: Phone },
+  { label: "Email", value: contactInfo.email, href: getMailtoUrl(), icon: Mail },
+];
 
 export default function ContactPage() {
   return (
     <>
-      <Hero
-        compact
-        title="Contact Us"
-        subtitle="Tell us about your business and what you need. We'll get back to you as soon as possible."
+      <PageIntro
+        title="Tell us what you need."
+        lead="A new site, software for the business, or something you already run that needs looking after."
       />
 
-      <section className="py-16 md:py-24">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid gap-12 lg:grid-cols-5">
-            <div className="lg:col-span-2">
-              <h2 className="text-2xl font-bold text-foreground">
-                Get in touch directly
-              </h2>
-              <p className="mt-4 text-muted leading-relaxed">
-                Prefer a quick conversation? Reach us on WhatsApp or email.
-                We&apos;re happy to discuss websites, e-commerce, integrations,
-                ERP/POS, or hosting.
-              </p>
+      <div className="bg-ice text-ink">
+        <div className="mx-auto max-w-[80rem] px-5 py-14 lg:grid lg:grid-cols-[1.5fr_1fr] lg:gap-20 lg:py-22">
+          <section aria-labelledby="message-title">
+            <h2
+              id="message-title"
+              className="font-display text-[2.2rem] font-semibold leading-[1.08] lg:text-[2.75rem]"
+            >
+              Send a message
+            </h2>
+            <p className="mt-3 text-lg text-slate">{contactInfo.replyTime}</p>
+            <ContactForm />
+          </section>
 
-              <div className="mt-8 space-y-4">
-                <a
-                  href={getWhatsAppUrl()}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-4 rounded-xl border border-border bg-surface p-4 transition-colors hover:border-[#25D366]/40 hover:bg-[#25D366]/5"
-                >
-                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-[#25D366]/10 text-[#25D366]">
-                    <MessageCircle className="h-5 w-5" aria-hidden="true" />
-                  </span>
-                  <div>
-                    <p className="font-medium text-foreground">WhatsApp</p>
-                    <p className="text-sm text-muted">{contactInfo.phone}</p>
-                  </div>
-                </a>
-
-                <a
-                  href={getMailtoUrl()}
-                  className="flex items-center gap-4 rounded-xl border border-border bg-surface p-4 transition-colors hover:border-primary/40 hover:bg-primary/5"
-                >
-                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                    <Mail className="h-5 w-5" aria-hidden="true" />
-                  </span>
-                  <div>
-                    <p className="font-medium text-foreground">Email</p>
-                    <p className="text-sm text-muted">{contactInfo.email}</p>
-                  </div>
-                </a>
-
-                <a
-                  href={getTelUrl()}
-                  className="flex items-center gap-4 rounded-xl border border-border bg-surface p-4 transition-colors hover:border-primary/40 hover:bg-primary/5"
-                >
-                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                    <Phone className="h-5 w-5" aria-hidden="true" />
-                  </span>
-                  <div>
-                    <p className="font-medium text-foreground">Phone</p>
-                    <p className="text-sm text-muted">{contactInfo.phone}</p>
-                  </div>
-                </a>
-              </div>
-            </div>
-
-            <div className="lg:col-span-3">
-              <div className="rounded-2xl border border-border bg-surface p-6 shadow-sm md:p-8">
-                <h2 className="text-2xl font-bold text-foreground">
-                  Send us a message
-                </h2>
-                <p className="mt-2 text-muted">
-                  Fill out the form below and we&apos;ll respond within 1–2
-                  business days.
-                </p>
-                <div className="mt-8">
-                  <ContactForm />
-                </div>
-              </div>
-            </div>
-          </div>
+          <section aria-labelledby="direct-title" className="mt-16 lg:mt-0">
+            <h2
+              id="direct-title"
+              className="font-display text-[2.2rem] font-semibold leading-[1.08] lg:text-[2.75rem]"
+            >
+              Reach us directly
+            </h2>
+            <p className="mt-3 text-lg text-slate">For a quick chat, WhatsApp is easiest.</p>
+            <ul className="mt-7 divide-y-3 divide-ink rounded-sm border-3 border-ink">
+              {channels.map(({ label, value, href, icon: Icon, external }) => (
+                <li key={label}>
+                  <a
+                    href={href}
+                    className="flex items-center gap-4 px-5 py-4 hover:bg-white"
+                    {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                  >
+                    <Icon className="size-6 shrink-0" aria-hidden="true" />
+                    <span>
+                      <span className="block font-display text-xl font-semibold leading-tight">
+                        {label}
+                      </span>
+                      <span className="text-slate">{value}</span>
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
         </div>
-      </section>
+      </div>
     </>
   );
 }
