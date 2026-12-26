@@ -4,13 +4,13 @@
 <script>
 const q=new URLSearchParams(location.search), W=+q.get('w')||390, P=q.get('p')||'/', S=+q.get('s')||1, H=+q.get('h')||960, N=+q.get('n')||0;
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-function frame(p,w,h,parent){return new Promise(res=>{const f=document.createElement('iframe');f.style.width=w+'px';f.style.height=h+'px';f.onload=async()=>{await f.contentDocument.fonts.ready;await wait(150);res(f)};f.src=p;parent.append(f)})}
+function frame(p,w,h,parent){return new Promise(res=>{const f=document.createElement('iframe');f.style.width=w+'px';f.style.height=h+'px';f.onload=async()=>{await f.contentDocument.fonts.ready;await wait(150);res(f)};f.log=[];f.src=p;parent.append(f);const t=setInterval(()=>{try{const v=f.contentWindow;if(v&&v.location.href!=='about:blank'&&!v.__p){v.__p=1;const e=v.console.error;v.console.error=(...a)=>{f.log.push(a.map(String).join(' ').slice(0,160));e.apply(v.console,a)};v.addEventListener('error',x=>f.log.push('error: '+(x.message||x.target.src||x.target.href)),true)}}catch{}},1);setTimeout(()=>clearInterval(t),4000)})}
 async function sheet(){const r=document.getElementById('r');const c=document.createElement('div');c.className='col';c.style.cssText=`width:${W*S}px;height:${H}px`;r.append(c);
   const f=await frame(P,W,800,c);f.contentDocument.querySelectorAll('img').forEach(i=>i.loading='eager');const full=f.contentDocument.documentElement.scrollHeight;
   const step=H/S,n=N||Math.ceil(full/step);c.remove();
   await Promise.all(Array.from({length:n},async(_,i)=>{const c=document.createElement('div');c.className='col';c.style.cssText=`width:${W*S}px;height:${Math.min(H,(full-i*step)*S)}px`;r.append(c);const f=await frame(P,W,full,c);f.contentDocument.querySelectorAll('img').forEach(i=>i.loading='eager');f.style.transform=`translateY(${-i*H}px) scale(${S})`}));
   await wait(2500);document.getElementById('o').textContent=`ready ${P} ${W}px wide, ${full}px tall`}
-async function checks(){const o=document.getElementById('o');let bad=0,n=0;const say=t=>o.textContent+=t+'\n';
+async function checks(){const logs=new Set();const o=document.getElementById('o');let bad=0,n=0;const say=t=>o.textContent+=t+'\n';
   const box=document.createElement('div');box.className='col';box.style.cssText='width:1440px;height:700px';document.getElementById('r').append(box);
   const pages=['/','/services','/about','/contact','/cullinos','/privacy','/terms','/no-such-page'];
   await Promise.all(pages.map(async p=>{try{for(const w of [320,360,390,500,768,1024,1280,1440]){const f=await frame(p,w,700,box);const d=f.contentDocument,e=d.documentElement,v=f.contentWindow;n++;const fails=[];
@@ -22,10 +22,10 @@ async function checks(){const o=document.getElementById('o');let bad=0,n=0;const
     if(p==='/'&&w>=1024){const hero=d.querySelector('h1').closest('section');const cab=d.querySelector('main svg').getBoundingClientRect();const x0=cab.left+cab.width*(482/1240);for(const x of [...hero.querySelectorAll('h1 span,p,a.btn'),d.querySelector('#clients-title')]){if(x.closest('ul'))continue;const r=d.createRange();r.selectNodeContents(x);const b=r.getBoundingClientRect();if(b.right>x0){fails.push('text touches cable: '+x.textContent.slice(0,30));break}}
       const li=hero.querySelectorAll('li');for(const x of li){const c=x.querySelector('div');if(c.getBoundingClientRect().height>x.clientHeight-8){fails.push('rack text too tall: '+x.textContent.slice(0,20));break}}
       const rack=li[0].closest('div').getBoundingClientRect(),left=hero.querySelector('h1').parentElement.getBoundingClientRect(),ct=d.querySelector('#clients-title').getBoundingClientRect();if(Math.abs(rack.height-800)>1)fails.push('rack height '+rack.height);const last=[...hero.querySelector('h1').parentElement.children].pop().getBoundingClientRect();if(last.bottom>ct.top-10)fails.push('left column runs into the next heading')}
-    if(fails.length){bad++;say(`${p} ${w}: ${fails.join('; ')}`)}f.remove()}}catch(e){bad++;say(p+' check stopped: '+e.message)}}));
+    const web=f.contentWindow.performance.getEntriesByType('resource').filter(r=>r.responseStatus>=400).map(r=>r.responseStatus+' '+r.name.replace(location.origin,''));for(const x of [...f.log,...web])logs.add(x);if(fails.length){bad++;say(`${p} ${w}: ${fails.join('; ')}`)}f.remove()}}catch(e){bad++;say(p+' check stopped: '+e.message)}}));
   const f=await frame('/',390,700,box),d=f.contentDocument,b=d.querySelector('header button'),m=d.querySelector('#mobile-menu');const st=[];
   st.push('closed at first '+(m.offsetHeight===0));b.click();await wait(100);st.push('opens '+(m.offsetHeight>200)+' expanded='+b.getAttribute('aria-expanded'));
   f.contentWindow.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}));await wait(100);st.push('Escape closes '+(m.offsetHeight===0));b.click();await wait(100);[...m.querySelectorAll('a')].find(a=>a.textContent==='Services').click();await wait(2500);st.push('link goes to '+f.contentWindow.location.pathname+', menu closed '+(d.querySelector('#mobile-menu').offsetHeight===0));
-  say('menu: '+st.join(', '));say(`${n} page and width checks, ${bad} with a problem. done`);box.remove()}
+  say('browser messages: '+([...logs].join(' | ')||'none'));say('menu: '+st.join(', '));say(`${n} page and width checks, ${bad} with a problem. done`);box.remove()}
 q.get('check')?checks():sheet();
 </script>

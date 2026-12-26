@@ -91,18 +91,18 @@ export default function Footer() {
           ))}
         </div>
 
-        <div className="mt-10 border-t border-seam pt-5 text-[0.9375rem] sm:flex sm:justify-between lg:mt-14">
+        <div className="mt-10 border-t border-seam pt-3 text-[0.9375rem] sm:flex sm:items-center sm:justify-between lg:mt-14">
           <p>
             © {new Date().getFullYear()} {siteConfig.name}
           </p>
           <ul className="flex gap-6">
             <li>
-              <Link href="/privacy" className="inline-block py-2 hover:text-lime sm:py-0">
+              <Link href="/privacy" className="inline-block py-2 hover:text-lime">
                 Privacy policy
               </Link>
             </li>
             <li>
-              <Link href="/terms" className="inline-block py-2 hover:text-lime sm:py-0">
+              <Link href="/terms" className="inline-block py-2 hover:text-lime">
                 Terms and conditions
               </Link>
             </li>
