@@ -28,6 +28,7 @@ export default function SiteWindow({
         alt={item.imageAlt}
         sizes={sizes}
         loading={loading}
+        unoptimized
         className="aspect-[7/4] w-full object-cover object-top"
       />
     </div>
