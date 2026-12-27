@@ -7,8 +7,8 @@ export default function ProjectSteps({ steps }: { steps: Item[] }) {
       {steps.map((step, index) => (
         <li key={step.title} className="relative pb-7 pl-10 last:pb-0 lg:pb-0 lg:pl-0 lg:pt-11">
           <span
-            className={`absolute left-0 top-1 size-5.5 rounded-full border-3 border-lime lg:-top-3 ${
-              index === steps.length - 1 ? "bg-lime" : "bg-ink"
+            className={`absolute left-0 top-1 size-5.5 rounded-full bg-lime lg:-top-3 lg:border-3 lg:border-lime ${
+              index === steps.length - 1 ? "bg-lime" : "lg:bg-ink"
             }`}
             aria-hidden="true"
           />

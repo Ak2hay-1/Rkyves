@@ -88,6 +88,227 @@ html {
   animation: cable-in 1.6s cubic-bezier(0.4, 0, 0.2, 1) backwards;
 }
 
+/* Server LEDs: steady power, crisp activity bursts, fully lit when motion is reduced. */
+.rack-led-power {
+  opacity: 1;
+  filter: drop-shadow(0 0 3px rgba(198, 242, 78, 0.75));
+}
+
+@keyframes rack-led-disk {
+  0%,
+  5% {
+    opacity: 1;
+    filter: drop-shadow(0 0 3px rgba(198, 242, 78, 0.8));
+  }
+  5.01%,
+  11% {
+    opacity: 0.12;
+    filter: none;
+  }
+  11.01%,
+  14% {
+    opacity: 1;
+    filter: drop-shadow(0 0 3px rgba(198, 242, 78, 0.8));
+  }
+  14.01%,
+  27% {
+    opacity: 0.12;
+    filter: none;
+  }
+  27.01%,
+  36% {
+    opacity: 1;
+    filter: drop-shadow(0 0 3px rgba(198, 242, 78, 0.8));
+  }
+  36.01%,
+  41% {
+    opacity: 0.12;
+    filter: none;
+  }
+  41.01%,
+  44% {
+    opacity: 1;
+    filter: drop-shadow(0 0 3px rgba(198, 242, 78, 0.8));
+  }
+  44.01%,
+  63% {
+    opacity: 0.12;
+    filter: none;
+  }
+  63.01%,
+  72% {
+    opacity: 1;
+    filter: drop-shadow(0 0 3px rgba(198, 242, 78, 0.8));
+  }
+  72.01%,
+  100% {
+    opacity: 0.12;
+    filter: none;
+  }
+}
+
+@keyframes rack-led-net {
+  0%,
+  18% {
+    opacity: 0.12;
+    filter: none;
+  }
+  18.01%,
+  22% {
+    opacity: 1;
+    filter: drop-shadow(0 0 3px rgba(198, 242, 78, 0.8));
+  }
+  22.01%,
+  25% {
+    opacity: 0.12;
+    filter: none;
+  }
+  25.01%,
+  31% {
+    opacity: 1;
+    filter: drop-shadow(0 0 3px rgba(198, 242, 78, 0.8));
+  }
+  31.01%,
+  34% {
+    opacity: 0.12;
+    filter: none;
+  }
+  34.01%,
+  37% {
+    opacity: 1;
+    filter: drop-shadow(0 0 3px rgba(198, 242, 78, 0.8));
+  }
+  37.01%,
+  58% {
+    opacity: 0.12;
+    filter: none;
+  }
+  58.01%,
+  61% {
+    opacity: 1;
+    filter: drop-shadow(0 0 3px rgba(198, 242, 78, 0.8));
+  }
+  61.01%,
+  64% {
+    opacity: 0.12;
+    filter: none;
+  }
+  64.01%,
+  70% {
+    opacity: 1;
+    filter: drop-shadow(0 0 3px rgba(198, 242, 78, 0.8));
+  }
+  70.01%,
+  100% {
+    opacity: 0.12;
+    filter: none;
+  }
+}
+
+@keyframes rack-led-io {
+  0%,
+  8% {
+    opacity: 0.12;
+    filter: none;
+  }
+  8.01%,
+  19% {
+    opacity: 1;
+    filter: drop-shadow(0 0 3px rgba(198, 242, 78, 0.8));
+  }
+  19.01%,
+  24% {
+    opacity: 0.12;
+    filter: none;
+  }
+  24.01%,
+  27% {
+    opacity: 1;
+    filter: drop-shadow(0 0 3px rgba(198, 242, 78, 0.8));
+  }
+  27.01%,
+  48% {
+    opacity: 0.12;
+    filter: none;
+  }
+  48.01%,
+  52% {
+    opacity: 1;
+    filter: drop-shadow(0 0 3px rgba(198, 242, 78, 0.8));
+  }
+  52.01%,
+  55% {
+    opacity: 0.12;
+    filter: none;
+  }
+  55.01%,
+  66% {
+    opacity: 1;
+    filter: drop-shadow(0 0 3px rgba(198, 242, 78, 0.8));
+  }
+  66.01%,
+  100% {
+    opacity: 0.12;
+    filter: none;
+  }
+}
+
+.rack-led-disk {
+  animation: rack-led-disk 0.94s steps(1, end) infinite;
+}
+
+.rack-led-net {
+  animation: rack-led-net 1.18s steps(1, end) infinite;
+}
+
+.rack-led-io {
+  animation: rack-led-io 1.36s steps(1, end) infinite;
+}
+
+.rack-perforation {
+  background-image: radial-gradient(circle, rgba(47, 111, 117, 0.28) 1px, transparent 1.2px);
+  background-size: 11px 11px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rack-led-disk,
+  .rack-led-net,
+  .rack-led-io {
+    animation: none !important;
+    opacity: 1;
+    filter: drop-shadow(0 0 3px rgba(198, 242, 78, 0.55));
+  }
+}
+
+.marketing :focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+@media (max-width: 1023px) {
+  .btn-outline {
+    border-color: transparent;
+    background: var(--color-unit);
+    color: var(--color-ice);
+  }
+
+  .btn-outline:hover {
+    background: #1d585d;
+    color: var(--color-lime);
+  }
+
+  .btn-ink-outline {
+    border-color: transparent;
+    background: #f4fbfa;
+    color: var(--color-ink);
+  }
+
+  .btn-ink-outline:hover {
+    background: var(--color-ink);
+    color: #ffffff;
+  }
+}
+
 @layer components {
   .btn {
     display: inline-flex;

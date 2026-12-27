@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import ContactBand from "@/components/marketing/ContactBand";
+import RackLights, { StatusLeds } from "@/components/marketing/RackLights";
+import RackVents from "@/components/marketing/RackVents";
 import SiteWindow from "@/components/marketing/SiteWindow";
 import {
   contactInfo,
@@ -72,6 +74,16 @@ export default function CullinosPage() {
               </a>
             </li>
           </ul>
+          <div
+            className="mt-7 flex items-center justify-between gap-3 rounded-sm bg-bay px-3 py-2.5 lg:hidden"
+            aria-hidden="true"
+          >
+            <RackVents compact bars={8} />
+            <div className="flex items-center gap-3">
+              <StatusLeds count={3} />
+              <RackLights count={4} />
+            </div>
+          </div>
         </div>
         <SiteWindow
           item={cullinosSite}
@@ -87,9 +99,9 @@ export default function CullinosPage() {
             <h2 className="font-display text-[2.2rem] font-semibold leading-[1.08] lg:text-[3.25rem]">
               What it does
             </h2>
-            <ul className="mt-7 divide-y-3 divide-ink rounded-sm border-3 border-ink lg:mt-10">
+            <ul className="mt-7 grid gap-2 lg:mt-10 lg:divide-y-3 lg:divide-ink lg:rounded-sm lg:border-3 lg:border-ink">
               {cullinosProduct.features.map((feature) => (
-                <li key={feature} className="flex items-center gap-3.5 px-5 py-4 lg:px-6 lg:text-lg">
+                <li key={feature} className="flex items-center gap-3.5 rounded-sm bg-white px-5 py-4 lg:rounded-none lg:bg-transparent lg:px-6 lg:text-lg">
                   <span
                     className="h-4 w-6 shrink-0 rounded-[3px] border-3 border-ink bg-orange"
                     aria-hidden="true"
@@ -104,11 +116,11 @@ export default function CullinosPage() {
             <h2 className="font-display text-[2.2rem] font-semibold leading-[1.08] lg:text-[3.25rem]">
               Plans
             </h2>
-            <ul className="mt-7 divide-y-3 divide-ink rounded-sm border-3 border-ink lg:mt-10">
+            <ul className="mt-7 grid gap-2 lg:mt-10 lg:divide-y-3 lg:divide-ink lg:rounded-sm lg:border-3 lg:border-ink">
               {cullinosProduct.plans.map((plan) => (
                 <li
                   key={plan.name}
-                  className="flex flex-wrap items-baseline justify-between gap-x-5 gap-y-0.5 px-5 py-4 lg:px-6"
+                  className="flex flex-wrap items-baseline justify-between gap-x-5 gap-y-0.5 rounded-sm bg-white px-5 py-4 lg:rounded-none lg:bg-transparent lg:px-6"
                 >
                   <h3 className="font-display text-xl font-semibold leading-tight lg:text-[1.45rem]">
                     {plan.name}

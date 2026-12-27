@@ -35,9 +35,9 @@ export default function AboutPage() {
           <h2 className="mt-16 font-display text-[2.2rem] font-semibold leading-[1.08] lg:mt-26 lg:text-[3.25rem]">
             How we work
           </h2>
-          <ul className="mt-7 grid gap-[3px] rounded-sm border-3 border-ink bg-ink sm:grid-cols-2 lg:mt-11 lg:grid-cols-3">
+          <ul className="mt-7 grid gap-2 sm:grid-cols-2 lg:mt-11 lg:grid-cols-3 lg:gap-[3px] lg:rounded-sm lg:border-3 lg:border-ink lg:bg-ink">
             {aboutContent.approach.map((item) => (
-              <li key={item.title} className="bg-ice px-5 py-6 lg:px-6.5 lg:pb-9 lg:pt-7.5">
+              <li key={item.title} className="rounded-sm bg-white px-5 py-6 lg:rounded-none lg:bg-ice lg:px-6.5 lg:pb-9 lg:pt-7.5">
                 <h3 className="font-display text-[1.45rem] font-semibold leading-tight lg:text-[1.7rem]">
                   {item.title}
                 </h3>
@@ -56,7 +56,7 @@ export default function AboutPage() {
           <ProjectSteps steps={aboutContent.growth} />
         </section>
 
-        <section className="mt-12 border-t-2 border-seam pt-12 lg:mt-24 lg:grid lg:grid-cols-[1fr_1.1fr] lg:gap-16 lg:pt-22">
+        <section className="mt-12 pt-12 lg:mt-24 lg:grid lg:grid-cols-[1fr_1.1fr] lg:gap-16 lg:border-t-2 lg:border-seam lg:pt-22">
           <div>
             <h2 className="font-display text-[2.2rem] font-semibold leading-[1.08] text-white lg:text-[3.25rem]">
               Where we are heading

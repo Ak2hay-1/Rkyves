@@ -7,7 +7,7 @@ import { marketingFonts } from "@/lib/fonts";
 export default function MarketingShell({ children }: { children: React.ReactNode }) {
   return (
     <div
-      className={`${marketingFonts} flex min-h-dvh flex-col bg-ink font-body text-[1.0625rem] leading-normal text-ice`}
+      className={`${marketingFonts} marketing relative flex min-h-dvh flex-col bg-ink font-body text-[1.0625rem] leading-normal text-ice`}
     >
       <a
         href="#main"

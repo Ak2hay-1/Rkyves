@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import RkyvesLogo from "@/components/RkyvesLogo";
+import { StatusLeds } from "@/components/marketing/RackLights";
 import { contactInfo, getTelUrl, navLinks } from "@/lib/constants";
 
 export default function Header() {
@@ -26,8 +27,11 @@ export default function Header() {
 
   return (
     <header className="sticky top-0 z-50 bg-ink text-ice">
-      <div className="mx-auto flex h-18 max-w-[80rem] items-center justify-between px-5 lg:h-21">
-        <RkyvesLogo />
+      <div className="mx-auto flex h-18 max-w-[80rem] items-center justify-between gap-3 px-5 lg:h-21">
+        <div className="flex min-w-0 items-center gap-3">
+          <RkyvesLogo />
+          <StatusLeds count={3} className="lg:hidden" />
+        </div>
 
         <nav className="hidden items-center gap-9 lg:flex" aria-label="Main">
           {navLinks.map((link) => (
@@ -54,30 +58,41 @@ export default function Header() {
         <button
           ref={buttonRef}
           type="button"
-          className="min-h-11 rounded-[3px] border-2 border-ice px-4 font-medium lg:hidden"
+          className="relative min-h-11 shrink-0 rounded-[3px] bg-unit px-4 font-medium lg:hidden"
           aria-expanded={open}
           aria-controls="mobile-menu"
           onClick={() => setOpen((value) => !value)}
         >
+          <span className="absolute left-1.5 top-1.5 size-1 rounded-full bg-seam" aria-hidden="true" />
+          <span className="absolute bottom-1.5 right-1.5 size-1 rounded-full bg-seam" aria-hidden="true" />
           {open ? "Close" : "Menu"}
         </button>
       </div>
+
+      <div
+        className="h-1.5 bg-[repeating-linear-gradient(90deg,#17484d_0_10px,#0b1f21_10px_16px)] lg:hidden"
+        aria-hidden="true"
+      />
 
       <nav
         id="mobile-menu"
         aria-label="Main"
         hidden={!open}
-        className="absolute inset-x-0 top-full border-y-2 border-seam bg-ink px-5 pb-6 lg:hidden"
+        className="absolute inset-x-0 top-full bg-bay px-5 pb-6 lg:hidden"
       >
-        <ul>
+        <ul className="mt-3 space-y-2">
           {navLinks.map((link) => (
-            <li key={link.href} className="border-b border-seam">
+            <li key={link.href}>
               <Link
                 href={link.href}
                 aria-current={current(link.href)}
-                className="block py-4 font-display text-2xl font-semibold aria-[current=page]:text-lime"
+                className="flex items-center gap-3 rounded-sm bg-unit px-4 py-3.5 font-display text-2xl font-semibold text-white aria-[current=page]:bg-[#1d585d] aria-[current=page]:text-lime"
                 onClick={() => setOpen(false)}
               >
+                <span
+                  className="h-3.5 w-6 shrink-0 rounded-[3px] bg-lime"
+                  aria-hidden="true"
+                />
                 {link.label}
               </Link>
             </li>

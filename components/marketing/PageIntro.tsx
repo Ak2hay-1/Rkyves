@@ -1,3 +1,6 @@
+import { StatusLeds } from "@/components/marketing/RackLights";
+import RackVents from "@/components/marketing/RackVents";
+
 type PageIntroProps = {
   title: string;
   lead?: string;
@@ -17,6 +20,13 @@ export default function PageIntro({ title, lead, children }: PageIntroProps) {
             {lead}
           </p>
         ) : null}
+        <div
+          className="mt-7 flex items-center justify-between gap-3 rounded-sm bg-bay px-3 py-2.5 lg:hidden"
+          aria-hidden="true"
+        >
+          <RackVents compact bars={8} />
+          <StatusLeds count={4} />
+        </div>
         {children}
       </div>
     </section>

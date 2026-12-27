@@ -23,12 +23,12 @@ export default function ServicesPage() {
         lead="From your first website to the software that runs the business, with the hosting and care underneath."
       >
         <nav aria-label="Services on this page" className="mt-9 lg:mt-14">
-          <ul className="rounded-md border-3 border-seam bg-bay p-2 lg:grid lg:grid-cols-5 lg:gap-2">
+          <ul className="rounded-md bg-bay p-2 lg:grid lg:grid-cols-5 lg:gap-2 lg:border-3 lg:border-seam">
             {index.map((service, i) => (
               <li key={service.id} className="mb-2 last:mb-0 lg:mb-0">
                 <a
                   href={`#${service.id}`}
-                  className="flex h-full items-center gap-3.5 rounded-sm border-2 border-seam bg-unit px-4 py-3.5 font-display text-lg font-semibold leading-tight text-white hover:border-lime lg:flex-col lg:items-start lg:justify-between lg:gap-8 lg:py-5 lg:text-[1.35rem]"
+                  className="flex h-full items-center gap-3.5 rounded-sm bg-unit px-4 py-3.5 font-display text-lg font-semibold leading-tight text-white hover:bg-[#1d585d] lg:flex-col lg:items-start lg:justify-between lg:gap-8 lg:border-2 lg:border-seam lg:py-5 lg:text-[1.35rem] lg:hover:border-lime"
                 >
                   <span
                     className={`h-4 w-7 shrink-0 rounded-[3px] border-3 border-well ${ports[i % ports.length]}`}
@@ -44,7 +44,7 @@ export default function ServicesPage() {
 
       <section
         id={hostingService.id}
-        className="scroll-mt-18 border-t-2 border-seam bg-ink lg:scroll-mt-21"
+        className="scroll-mt-18 bg-ink lg:scroll-mt-21 lg:border-t-2 lg:border-seam"
       >
         <div className="mx-auto max-w-[80rem] px-5 py-16 lg:grid lg:grid-cols-[48.4%_51.6%] lg:py-26">
           <div className="pb-9 lg:max-w-[28rem]">
@@ -98,12 +98,12 @@ export default function ServicesPage() {
                   </p>
                 ) : null}
               </div>
-              <ul className="mt-8 self-start rounded-sm border-3 border-ink lg:mt-1">
+              <ul className="mt-8 grid gap-2 self-start lg:mt-1 lg:gap-0 lg:overflow-hidden lg:rounded-sm lg:border-3 lg:border-ink">
                 {service.features.map((feature) => (
                   <Feature
                     key={feature}
                     port={`${ports[(i + 1) % ports.length]} border-ink`}
-                    className="border-b-3 border-ink px-5 py-4 last:border-b-0 lg:px-6.5 lg:text-lg"
+                    className="rounded-sm bg-white px-5 py-4 lg:rounded-none lg:border-b-3 lg:border-ink lg:bg-transparent lg:px-6.5 lg:text-lg lg:last:border-b-0"
                   >
                     {feature}
                   </Feature>

@@ -4,6 +4,8 @@ import Cables from "@/components/marketing/Cables";
 import ContactBand from "@/components/marketing/ContactBand";
 import ProjectSteps from "@/components/marketing/ProjectSteps";
 import Rack from "@/components/marketing/Rack";
+import RackLights, { StatusLeds } from "@/components/marketing/RackLights";
+import RackVents from "@/components/marketing/RackVents";
 import SiteWindow from "@/components/marketing/SiteWindow";
 import {
   aboutContent,
@@ -69,13 +71,43 @@ export default function HomePage() {
                 </Link>
               </div>
               <p className="mt-5 text-mist">No long-term contract, cancel anytime.</p>
+              <div
+                className="rack-perforation mt-7 rounded-md bg-bay p-2.5 lg:hidden"
+                aria-hidden="true"
+              >
+                <div className="flex items-center justify-between gap-3 rounded-sm bg-unit px-3 py-3">
+                  <div className="flex items-center gap-3">
+                    <span className="size-2.5 rounded-full bg-well" />
+                    <RackVents compact bars={7} />
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <RackLights count={5} />
+                    <span className="size-2.5 rounded-full bg-well" />
+                  </div>
+                </div>
+                <div className="mt-2 flex items-center justify-between px-1">
+                  <StatusLeds count={3} />
+                  <span className="font-display text-sm font-semibold tracking-wide text-mist">
+                    RACK A · ONLINE
+                  </span>
+                </div>
+              </div>
             </div>
             <Rack title="What we keep running for you" items={careItems} />
           </div>
-          <div className="flex gap-3.5 pl-10 lg:hidden" aria-hidden="true">
-            <span className="h-13 w-2.5 bg-lime" />
-            <span className="h-13 w-2.5 bg-orange" />
-            <span className="h-13 w-2.5 bg-sky" />
+          <div className="flex justify-center gap-8 py-1 lg:hidden" aria-hidden="true">
+            <span className="flex flex-col items-center">
+              <span className="h-3 w-5 rounded-t-[3px] bg-lime" />
+              <span className="h-12 w-2.5 bg-lime" />
+            </span>
+            <span className="flex flex-col items-center">
+              <span className="h-3 w-5 rounded-t-[3px] bg-orange" />
+              <span className="h-12 w-2.5 bg-orange" />
+            </span>
+            <span className="flex flex-col items-center">
+              <span className="h-3 w-5 rounded-t-[3px] bg-sky" />
+              <span className="h-12 w-2.5 bg-sky" />
+            </span>
           </div>
         </section>
 
@@ -100,7 +132,7 @@ export default function HomePage() {
                 <SiteWindow
                   item={item}
                   sizes="(min-width: 1280px) 387px, (min-width: 768px) 32vw, 100vw"
-                  className="relative group-hover:border-lime"
+                  className="relative lg:group-hover:border-lime"
                 />
                 <h3 className="mt-4 font-display text-[1.45rem] font-semibold leading-tight text-white lg:mt-5 lg:text-[1.7rem]">
                   <a
@@ -124,11 +156,11 @@ export default function HomePage() {
           <h2 className="font-display text-[2.2rem] font-semibold leading-[1.08] lg:text-[3.25rem]">
             What we build
           </h2>
-          <ul className="mt-7 divide-y-3 divide-ink rounded-sm border-3 border-ink md:grid md:grid-cols-2 md:divide-y-0 lg:mt-11 lg:grid-cols-4">
+          <ul className="mt-7 grid gap-2 md:grid-cols-2 lg:mt-11 lg:grid-cols-4 lg:gap-0 lg:rounded-sm lg:border-3 lg:border-ink">
             {buildServices.map((service) => (
               <li
                 key={service.id}
-                className="md:[&:nth-child(-n+2)]:border-b-3 md:odd:border-r-3 lg:[&:nth-child(-n+2)]:border-b-0 lg:[&:nth-child(-n+3)]:border-r-3"
+                className="rounded-sm bg-white lg:rounded-none lg:bg-transparent lg:border-ink lg:[&:nth-child(-n+3)]:border-r-3"
               >
                 <Link
                   href={`/services#${service.id}`}
@@ -165,7 +197,7 @@ export default function HomePage() {
           <ProjectSteps steps={projectSteps} />
         </section>
 
-        <section className="mt-12 border-t-2 border-seam pt-12 lg:mt-24 lg:grid lg:grid-cols-[1fr_1.1fr] lg:gap-16 lg:pt-22">
+        <section className="mt-12 pt-12 lg:mt-24 lg:grid lg:grid-cols-[1fr_1.1fr] lg:gap-16 lg:border-t-2 lg:border-seam lg:pt-22">
           <h2 className="max-w-[17ch] font-display text-[2.2rem] font-semibold leading-[1.08] text-white lg:text-[3.25rem]">
             {aboutContent.promise}
           </h2>
