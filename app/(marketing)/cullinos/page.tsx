@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import ContactBand from "@/components/marketing/ContactBand";
+import RackLights, { StatusLeds } from "@/components/marketing/RackLights";
+import RackVents from "@/components/marketing/RackVents";
 import SiteWindow from "@/components/marketing/SiteWindow";
 import {
   contactInfo,
@@ -72,6 +74,16 @@ export default function CullinosPage() {
               </a>
             </li>
           </ul>
+          <div
+            className="mt-7 flex items-center justify-between gap-3 rounded-sm border-2 border-seam bg-bay px-3 py-2.5 lg:hidden"
+            aria-hidden="true"
+          >
+            <RackVents compact bars={8} />
+            <div className="flex items-center gap-3">
+              <StatusLeds count={3} />
+              <RackLights count={4} />
+            </div>
+          </div>
         </div>
         <SiteWindow
           item={cullinosSite}

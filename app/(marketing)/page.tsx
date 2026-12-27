@@ -4,6 +4,8 @@ import Cables from "@/components/marketing/Cables";
 import ContactBand from "@/components/marketing/ContactBand";
 import ProjectSteps from "@/components/marketing/ProjectSteps";
 import Rack from "@/components/marketing/Rack";
+import RackLights, { StatusLeds } from "@/components/marketing/RackLights";
+import RackVents from "@/components/marketing/RackVents";
 import SiteWindow from "@/components/marketing/SiteWindow";
 import {
   aboutContent,
@@ -69,13 +71,43 @@ export default function HomePage() {
                 </Link>
               </div>
               <p className="mt-5 text-mist">No long-term contract, cancel anytime.</p>
+              <div
+                className="rack-perforation mt-7 rounded-md border-3 border-seam bg-bay p-2.5 lg:hidden"
+                aria-hidden="true"
+              >
+                <div className="flex items-center justify-between gap-3 rounded-sm border-2 border-seam bg-unit px-3 py-3">
+                  <div className="flex items-center gap-3">
+                    <span className="size-2.5 rounded-full bg-well" />
+                    <RackVents compact bars={7} />
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <RackLights count={5} />
+                    <span className="size-2.5 rounded-full bg-well" />
+                  </div>
+                </div>
+                <div className="mt-2 flex items-center justify-between px-1">
+                  <StatusLeds count={3} />
+                  <span className="font-display text-sm font-semibold tracking-wide text-mist">
+                    RACK A · ONLINE
+                  </span>
+                </div>
+              </div>
             </div>
             <Rack title="What we keep running for you" items={careItems} />
           </div>
-          <div className="flex gap-3.5 pl-10 lg:hidden" aria-hidden="true">
-            <span className="h-13 w-2.5 bg-lime" />
-            <span className="h-13 w-2.5 bg-orange" />
-            <span className="h-13 w-2.5 bg-sky" />
+          <div className="flex justify-center gap-8 py-1 lg:hidden" aria-hidden="true">
+            <span className="flex flex-col items-center">
+              <span className="h-3 w-5 rounded-t-[3px] bg-lime" />
+              <span className="h-12 w-2.5 bg-lime" />
+            </span>
+            <span className="flex flex-col items-center">
+              <span className="h-3 w-5 rounded-t-[3px] bg-orange" />
+              <span className="h-12 w-2.5 bg-orange" />
+            </span>
+            <span className="flex flex-col items-center">
+              <span className="h-3 w-5 rounded-t-[3px] bg-sky" />
+              <span className="h-12 w-2.5 bg-sky" />
+            </span>
           </div>
         </section>
 

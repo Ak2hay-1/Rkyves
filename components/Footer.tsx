@@ -1,5 +1,7 @@
 import Link from "next/link";
 import RkyvesLogo from "@/components/RkyvesLogo";
+import RackLights from "@/components/marketing/RackLights";
+import RackVents from "@/components/marketing/RackVents";
 import {
   contactInfo,
   getMailtoUrl,
@@ -66,6 +68,13 @@ export default function Footer() {
   return (
     <footer className="bg-well text-mist">
       <div className="mx-auto max-w-[80rem] px-5 pb-28 pt-14 lg:pb-10 lg:pt-20">
+        <div
+          className="mb-8 flex items-center justify-between gap-3 rounded-sm border-2 border-seam bg-bay px-3 py-2.5 lg:hidden"
+          aria-hidden="true"
+        >
+          <RackVents compact bars={8} />
+          <RackLights count={6} />
+        </div>
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-[1.4fr_1.3fr_0.8fr_1fr] lg:gap-10">
           <div>
             <RkyvesLogo size="lg" />

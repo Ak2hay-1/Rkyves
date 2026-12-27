@@ -88,6 +88,47 @@ html {
   animation: cable-in 1.6s cubic-bezier(0.4, 0, 0.2, 1) backwards;
 }
 
+/* Server LEDs: a slow pulse that stays readable, and fully lit when motion is reduced. */
+@keyframes rack-led {
+  0%,
+  100% {
+    opacity: 1;
+    filter: drop-shadow(0 0 3px rgba(198, 242, 78, 0.7));
+  }
+  42%,
+  58% {
+    opacity: 0.28;
+    filter: drop-shadow(0 0 0 transparent);
+  }
+}
+
+.rack-led {
+  animation: rack-led 1.7s ease-in-out infinite;
+}
+
+.rack-rail {
+  background-color: #0a2426;
+  background-image: radial-gradient(circle, #3d7d82 1.6px, transparent 1.7px);
+  background-position: center 5px;
+  background-size: 100% 13px;
+  box-shadow:
+    inset 1px 0 0 #2f6f75,
+    inset -1px 0 0 #12383b;
+}
+
+.rack-perforation {
+  background-image: radial-gradient(circle, rgba(47, 111, 117, 0.28) 1px, transparent 1.2px);
+  background-size: 11px 11px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rack-led {
+    animation: none !important;
+    opacity: 1;
+    filter: drop-shadow(0 0 3px rgba(198, 242, 78, 0.55));
+  }
+}
+
 @layer components {
   .btn {
     display: inline-flex;

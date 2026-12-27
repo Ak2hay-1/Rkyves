@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import MarketingShell from "@/components/marketing/MarketingShell";
+import { StatusLeds } from "@/components/marketing/RackLights";
+import RackVents from "@/components/marketing/RackVents";
 
 export const metadata: Metadata = {
   title: "Page not found",
@@ -27,6 +29,13 @@ export default function NotFound() {
           <Link href="/" className="btn btn-lime mt-7 w-full sm:w-auto lg:mt-8">
             Back to home
           </Link>
+          <div
+            className="mt-7 flex items-center justify-between gap-3 rounded-sm border-2 border-seam bg-bay px-3 py-2.5 lg:hidden"
+            aria-hidden="true"
+          >
+            <RackVents compact bars={8} />
+            <StatusLeds count={4} />
+          </div>
         </div>
 
         <nav
