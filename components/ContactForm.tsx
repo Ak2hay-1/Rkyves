@@ -24,7 +24,7 @@ const fieldOrder: (keyof ContactFormData)[] = [
 ];
 
 const inputClass =
-  "mt-2 block w-full scroll-mt-32 rounded-[3px] border-2 border-[#5f8f92] bg-white px-4 py-3 text-lg text-ink placeholder:text-[#5a7476] hover:border-ink focus:border-ink aria-invalid:border-[#b3261e]";
+  "mt-2 block w-full scroll-mt-32 rounded-[3px] border-2 border-[#5f8f92] bg-white px-4 py-3 text-lg text-ink placeholder:text-[#5a7476] hover:border-ink focus:border-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink aria-invalid:border-[#b3261e]";
 
 const fallbackError = `Your message could not be sent. Please email ${contactInfo.email} or use WhatsApp instead.`;
 

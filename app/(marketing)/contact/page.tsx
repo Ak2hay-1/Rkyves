@@ -57,9 +57,9 @@ export default function ContactPage() {
               Reach us directly
             </h2>
             <p className="mt-3 text-lg text-slate">For a quick chat, WhatsApp is easiest.</p>
-            <ul className="mt-7 divide-y-3 divide-ink rounded-sm border-3 border-ink">
+            <ul className="mt-7 grid gap-2 lg:divide-y-3 lg:divide-ink lg:rounded-sm lg:border-3 lg:border-ink">
               {channels.map(({ label, value, href, icon: Icon, external }) => (
-                <li key={label}>
+                <li key={label} className="rounded-sm bg-white lg:rounded-none lg:bg-transparent">
                   <a
                     href={href}
                     className="flex items-center gap-4 px-5 py-4 hover:bg-white"

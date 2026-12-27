@@ -16,7 +16,7 @@ export default function SiteWindow({
   className = "",
 }: SiteWindowProps) {
   return (
-    <div className={`overflow-hidden rounded-sm border-2 border-seam bg-unit ${className}`}>
+    <div className={`overflow-hidden rounded-sm bg-unit lg:border-2 lg:border-seam ${className}`}>
       <div className="flex h-8 items-center gap-1.5 px-3 text-sm text-ice lg:h-9 lg:text-[0.9375rem]">
         {[0, 1, 2].map((dot) => (
           <span key={dot} className="size-2 rounded-full bg-[#5f8f92]" aria-hidden="true" />

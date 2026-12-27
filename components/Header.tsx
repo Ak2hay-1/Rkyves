@@ -58,7 +58,7 @@ export default function Header() {
         <button
           ref={buttonRef}
           type="button"
-          className="relative min-h-11 shrink-0 rounded-[3px] border-2 border-ice px-4 font-medium lg:hidden"
+          className="relative min-h-11 shrink-0 rounded-[3px] bg-unit px-4 font-medium lg:hidden"
           aria-expanded={open}
           aria-controls="mobile-menu"
           onClick={() => setOpen((value) => !value)}
@@ -70,7 +70,7 @@ export default function Header() {
       </div>
 
       <div
-        className="h-1.5 border-y border-seam bg-[repeating-linear-gradient(90deg,#17484d_0_10px,#0b1f21_10px_16px)] lg:hidden"
+        className="h-1.5 bg-[repeating-linear-gradient(90deg,#17484d_0_10px,#0b1f21_10px_16px)] lg:hidden"
         aria-hidden="true"
       />
 
@@ -78,7 +78,7 @@ export default function Header() {
         id="mobile-menu"
         aria-label="Main"
         hidden={!open}
-        className="absolute inset-x-0 top-full border-y-2 border-seam bg-bay px-5 pb-6 lg:hidden"
+        className="absolute inset-x-0 top-full bg-bay px-5 pb-6 lg:hidden"
       >
         <ul className="mt-3 space-y-2">
           {navLinks.map((link) => (
@@ -86,11 +86,11 @@ export default function Header() {
               <Link
                 href={link.href}
                 aria-current={current(link.href)}
-                className="flex items-center gap-3 rounded-sm border-2 border-seam bg-unit px-4 py-3.5 font-display text-2xl font-semibold text-white aria-[current=page]:border-lime aria-[current=page]:text-lime"
+                className="flex items-center gap-3 rounded-sm bg-unit px-4 py-3.5 font-display text-2xl font-semibold text-white aria-[current=page]:bg-[#1d585d] aria-[current=page]:text-lime"
                 onClick={() => setOpen(false)}
               >
                 <span
-                  className="h-3.5 w-6 shrink-0 rounded-[3px] border-2 border-well bg-lime"
+                  className="h-3.5 w-6 shrink-0 rounded-[3px] bg-lime"
                   aria-hidden="true"
                 />
                 {link.label}

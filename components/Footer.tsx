@@ -69,7 +69,7 @@ export default function Footer() {
     <footer className="bg-well text-mist">
       <div className="mx-auto max-w-[80rem] px-5 pb-28 pt-14 lg:pb-10 lg:pt-20">
         <div
-          className="mb-8 flex items-center justify-between gap-3 rounded-sm border-2 border-seam bg-bay px-3 py-2.5 lg:hidden"
+          className="mb-8 flex items-center justify-between gap-3 rounded-sm bg-bay px-3 py-2.5 lg:hidden"
           aria-hidden="true"
         >
           <RackVents compact bars={8} />
@@ -100,7 +100,7 @@ export default function Footer() {
           ))}
         </div>
 
-        <div className="mt-10 border-t border-seam pt-3 text-[0.9375rem] sm:flex sm:items-center sm:justify-between lg:mt-14">
+        <div className="mt-10 pt-3 text-[0.9375rem] sm:flex sm:items-center sm:justify-between lg:mt-14 lg:border-t lg:border-seam">
           <p>
             © {new Date().getFullYear()} {siteConfig.name}
           </p>

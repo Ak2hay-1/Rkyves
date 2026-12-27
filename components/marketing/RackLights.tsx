@@ -1,9 +1,28 @@
+import type { CSSProperties } from "react";
+
+type LedRole = "power" | "disk" | "net" | "io";
+
+const activityRoles: LedRole[] = ["disk", "net", "io", "disk", "net"];
+
+function roleFor(index: number, count: number): LedRole | "off" {
+  if (index === count - 1) return "off";
+  if (index === 0) return "power";
+  return activityRoles[(index - 1) % activityRoles.length];
+}
+
+function activityStyle(index: number): CSSProperties {
+  return {
+    animationDelay: `${((index * 0.37) % 1.4).toFixed(2)}s`,
+    animationDuration: `${0.82 + (index % 5) * 0.17}s`,
+  };
+}
+
 type RackLightsProps = {
   count: number;
   className?: string;
 };
 
-/** Decorative rack LEDs. The last light stays dim; the lime ones blink. */
+/** Decorative rack LEDs: steady power, irregular activity, one unlit spare. */
 export default function RackLights({ count, className = "" }: RackLightsProps) {
   return (
     <svg
@@ -15,22 +34,21 @@ export default function RackLights({ count, className = "" }: RackLightsProps) {
       data-rack-lights=""
     >
       {Array.from({ length: count }, (_, i) => {
-        const live = i < count - 1;
+        const role = roleFor(i, count);
         return (
           <circle
             key={i}
             cx={5 + i * 16}
             cy="5"
             r="5"
-            className={live ? "rack-led fill-lime" : "fill-seam"}
-            style={
-              live
-                ? {
-                    animationDelay: `${(i % 6) * 0.18}s`,
-                    animationDuration: `${1.55 + (i % 3) * 0.22}s`,
-                  }
-                : undefined
+            className={
+              role === "off"
+                ? "fill-seam"
+                : role === "power"
+                  ? "rack-led rack-led-power fill-lime"
+                  : `rack-led rack-led-${role} fill-lime`
             }
+            style={role === "power" || role === "off" ? undefined : activityStyle(i)}
           />
         );
       })}
@@ -43,7 +61,7 @@ type StatusLedsProps = {
   className?: string;
 };
 
-/** Compact blinking LEDs for headers, rails and faceplates. */
+/** Compact status LEDs for headers and faceplates. */
 export function StatusLeds({ count = 3, className = "" }: StatusLedsProps) {
   return (
     <span
@@ -51,16 +69,16 @@ export function StatusLeds({ count = 3, className = "" }: StatusLedsProps) {
       aria-hidden="true"
       data-rack-lights=""
     >
-      {Array.from({ length: count }, (_, i) => (
-        <span
-          key={i}
-          className="rack-led size-2 rounded-full bg-lime shadow-[0_0_6px_rgba(198,242,78,0.55)]"
-          style={{
-            animationDelay: `${i * 0.24}s`,
-            animationDuration: `${1.6 + (i % 3) * 0.2}s`,
-          }}
-        />
-      ))}
+      {Array.from({ length: count }, (_, i) => {
+        const role = i === 0 ? "power" : activityRoles[(i - 1) % activityRoles.length];
+        return (
+          <span
+            key={i}
+            className={`rack-led rack-led-${role} size-2 rounded-full bg-lime`}
+            style={role === "power" ? undefined : activityStyle(i)}
+          />
+        );
+      })}
     </span>
   );
 }
