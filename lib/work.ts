@@ -22,7 +22,7 @@ export const work: WorkItem[] = [
     description:
       "Our own product: billing, kitchen screens, waiter and guest ordering, and stock for restaurants. Plans start at ₹499 a month, excluding GST.",
     image: cullinosImage,
-    imageAlt: "The home page of cullinos.com, with the billing screen beside the headline",
+    imageAlt: "The home page of cullinos.com, with the headline The whole restaurant, on one table",
   },
   {
     id: "jerzyfy",
@@ -42,6 +42,6 @@ export const work: WorkItem[] = [
     description:
       "A frozen food maker’s catalogue, with recipe and stock software behind it.",
     image: yatharthaImage,
-    imageAlt: "The product catalogue on yatharthafoods.in, showing three packs of nuggets",
+    imageAlt: "The home page of yatharthafoods.in, showing frozen burger patties and nuggets for busy kitchens",
   },
 ];
