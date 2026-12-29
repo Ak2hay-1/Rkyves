@@ -1,6 +1,7 @@
 import { createHmac } from "node:crypto";
 import { test, expect } from "@playwright/test";
 import type { schema } from "@/lib/db";
+import { blockedUntil, LOGIN_LIMITS, type WrongTry } from "@/lib/os/auth/login-limit";
 import { planRenewal } from "@/lib/os/automation-due";
 import { hasBearerSecret, isRazorpaySignature } from "@/lib/os/webhook-auth";
 import { createAnonymousApiClient, createOsApiClient, createPortalApiClient } from "../shared/api-client";
@@ -111,4 +112,52 @@ test.describe("Which renewal reminder is sent", () => {
     expect(plan(-40)).toMatchObject({ reminder: { daysLeft: -40 }, updates: { status: "expired" } });
     expect(plan(-1, { reminderSent0: true, reminderSent7: true })).toMatchObject({ reminder: null, expires: true });
   });
+});
+
+test.describe("Limit on wrong sign-in tries", () => {
+  const now = new Date("2026-01-15T06:00:00Z");
+  const minutesAgo = (m: number) => new Date(now.getTime() - m * 60_000);
+  const who = { email: "a@example.com", ip: "192.0.2.1" };
+  const tries = (n: number, over: Partial<WrongTry> = {}) =>
+    Array.from({ length: n }, (): WrongTry => ({ ...who, at: minutesAgo(1), ...over }));
+  const free = { address: 0, account: 0 };
+
+  test("the same e-mail and address is stopped at the limit, until the oldest try is 15 minutes old", () => {
+    const { tries: max } = LOGIN_LIMITS.pair;
+    expect(blockedUntil(tries(max - 1), who, now)).toEqual(free);
+    const mixed = [...tries(max - 1), ...tries(1, { at: minutesAgo(10) })];
+    expect(blockedUntil(mixed, who, now).address).toBe(now.getTime() + 5 * 60_000);
+    expect(blockedUntil(tries(max, { at: minutesAgo(15) }), who, now)).toEqual(free);
+  });
+
+  test("other people are not held back by it", () => {
+    const wrong = tries(LOGIN_LIMITS.pair.tries);
+    expect(blockedUntil(wrong, { ...who, ip: "192.0.2.2" }, now)).toEqual(free);
+    expect(blockedUntil(wrong, { ...who, email: "b@example.com" }, now)).toEqual(free);
+  });
+
+  test("one address trying many e-mails, and one e-mail tried from many addresses", () => {
+    const manyEmails = Array.from({ length: LOGIN_LIMITS.address.tries }, (_, i) => tries(1, { email: `${i}@example.com` })[0]);
+    expect(blockedUntil(manyEmails, who, now).address).toBeGreaterThan(now.getTime());
+    const manyAddresses = Array.from({ length: LOGIN_LIMITS.account.tries }, (_, i) => tries(1, { ip: `198.51.100.${i}` })[0]);
+    expect(blockedUntil(manyAddresses, who, now)).toMatchObject({ address: 0, account: now.getTime() + 59 * 60_000 });
+  });
+
+  for (const path of ["/api/os/auth/login", "/api/portal/auth/login"]) {
+    test(`${path} answers 429 after too many wrong tries`, async () => {
+      // Local only: it writes wrong tries to the audit log.
+      test.skip(!isLocal, "Runs against a local server only");
+      const api = await createAnonymousApiClient();
+      const data = { email: `limit-${Date.now()}@example.com`, password: "wrong-password-xyz" };
+      const headers = { "x-forwarded-for": `203.0.113.${Date.now() % 250}` };
+      for (let i = 0; i < LOGIN_LIMITS.pair.tries; i++) {
+        expect((await api.post(path, { data, headers })).status()).toBe(401);
+      }
+      const blocked = await api.post(path, { data, headers });
+      expect(blocked.status()).toBe(429);
+      expect((await blocked.json()).error).toMatch(/Try again in 1[45] minutes/);
+      expect(Number(blocked.headers()["retry-after"])).toBeGreaterThan(0);
+      await api.dispose();
+    });
+  }
 });

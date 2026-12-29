@@ -16,7 +16,7 @@ export default async function AuditPage() {
       <OsTable
         headers={["User", "Action", "Entity", "IP", "Timestamp"]}
         rows={logs.map(({ log, userName }) => [
-          userName || "System",
+          userName || (typeof log.changes?.email === "string" ? log.changes.email : "System"),
           <span key="a" className="font-medium">{log.action}</span>,
           `${log.entityType}${log.entityId ? ` · ${log.entityId.slice(0, 8)}` : ""}`,
           log.ipAddress || "—",
