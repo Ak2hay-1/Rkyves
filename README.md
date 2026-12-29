@@ -77,6 +77,15 @@ Vercel calls `/api/os/cron` once a day (see `vercel.json`). It marks overdue inv
 - **Settings > Automation** in Rkyves OS lists who would get a message if the job ran now, without sending anything
 - **Run Now** on the same page works for staff who can manage settings, with or without `CRON_SECRET`
 
+## Sign-in limit
+
+Wrong tries on `/os/login` and `/portal/login` are counted in the audit log, so no extra table or setting is needed. The numbers are in [`lib/os/auth/login-limit.ts`](lib/os/auth/login-limit.ts):
+
+- 5 wrong tries for one e-mail from one address, or 20 from one address for any e-mails, in 15 minutes
+- 50 wrong tries for one e-mail from anywhere in an hour. An address that signed in to that account in the last 30 days is not held back by this one
+
+The visitor sees how many minutes to wait, and staff see each wrong try on the Audit page.
+
 ## Deploy on Vercel
 
 1. Push the project to GitHub

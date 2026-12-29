@@ -2,12 +2,13 @@ import { NextRequest, NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { getDb, isDbConfigured, schema } from "@/lib/db";
+import { startLoginTry } from "@/lib/os/auth/login-limit";
 import { verifyPassword } from "@/lib/os/auth/password";
 import { createSession } from "@/lib/os/auth/session";
 import { getClientIp, logAudit } from "@/lib/os/api-utils";
 
 const loginSchema = z.object({
-  email: z.string().email(),
+  email: z.string().email().max(255),
   password: z.string().min(1),
 });
 
@@ -22,6 +23,8 @@ export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
     const { email, password } = loginSchema.parse(body);
+    const loginTry = await startLoginTry(email, "staff", req);
+    if (!loginTry.ok) return loginTry.response;
     const db = getDb();
 
     const [user] = await db
@@ -38,6 +41,7 @@ export async function POST(req: NextRequest) {
     if (!valid) {
       return NextResponse.json({ error: "Invalid email or password" }, { status: 401 });
     }
+    await loginTry.passwordWasRight();
 
     if (user.role === "client") {
       return NextResponse.json(
