@@ -74,12 +74,19 @@ export function overdueInvoiceEmail(clientName: string, invoiceNumber: string, t
   );
 }
 
+function renewalTiming(daysLeft: number) {
+  if (daysLeft < 0) return { lead: "was due for renewal", when: "" };
+  if (daysLeft === 0) return { lead: "renews", when: "today" };
+  return { lead: "renews in", when: `${daysLeft} ${daysLeft === 1 ? "day" : "days"}` };
+}
+
 export function renewalReminderEmail(clientName: string, serviceName: string, renewalDate: Date, amount: number, daysLeft: number) {
+  const { lead, when } = renewalTiming(daysLeft);
   return layout(
     `Renewal Reminder: ${serviceName}`,
     `<h2 style="margin:0 0 16px;color:#111;">Service Renewal Due</h2>
     <p style="color:#555;line-height:1.6;">Dear ${clientName},</p>
-    <p style="color:#555;line-height:1.6;">Your <strong>${serviceName}</strong> service renews in <strong>${daysLeft} days</strong> (${formatDate(renewalDate)}).</p>
+    <p style="color:#555;line-height:1.6;">Your <strong>${serviceName}</strong> service ${lead}${when ? ` <strong>${when}</strong>` : ""} (${formatDate(renewalDate)}).</p>
     <p style="color:#555;line-height:1.6;">Renewal amount: <strong>${formatCurrency(amount)}</strong></p>
     <p style="color:#555;line-height:1.6;">Contact us to renew and avoid service interruption.</p>`
   );
@@ -96,7 +103,8 @@ export function ticketUpdateEmail(clientName: string, ticketNumber: string, subj
 
 // WhatsApp message templates (shorter)
 export function renewalWhatsApp(serviceName: string, daysLeft: number, amount: number) {
-  return `🔔 *Rkyves Renewal Reminder*\n\nYour *${serviceName}* service renews in *${daysLeft} days*.\nAmount: *₹${amount.toLocaleString("en-IN")}*\n\nReply to this message or contact us to renew.`;
+  const { lead, when } = renewalTiming(daysLeft);
+  return `🔔 *Rkyves Renewal Reminder*\n\nYour *${serviceName}* service ${lead}${when ? ` *${when}*` : ""}.\nAmount: *₹${amount.toLocaleString("en-IN")}*\n\nReply to this message or contact us to renew.`;
 }
 
 export function overdueWhatsApp(invoiceNumber: string, amount: number) {

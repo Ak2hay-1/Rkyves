@@ -1,5 +1,6 @@
 import { getSessionUser } from "@/lib/os/auth/session";
 import { hasPermission } from "@/lib/os/auth/rbac";
+import { isCullinosConfigured } from "@/lib/os/cullinos";
 import { isEmailConfigured } from "@/lib/os/notifications/email";
 import { isWhatsAppConfigured } from "@/lib/os/notifications/whatsapp";
 import { isStorageConfigured } from "@/lib/os/storage";
@@ -19,8 +20,10 @@ export default async function SettingsPage() {
       storageOk={isStorageConfigured()}
       dbOk={Boolean(process.env.DATABASE_URL)}
       cronOk={Boolean(process.env.CRON_SECRET)}
-      cullinosOk={Boolean(process.env.CULLINOS_API_URL && process.env.CULLINOS_PROVISION_KEY)}
-      razorpayOk={Boolean(process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET)}
+      cullinosOk={isCullinosConfigured()}
+      razorpayOk={Boolean(
+        process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET && process.env.RAZORPAY_WEBHOOK_SECRET
+      )}
       encryptionOk={Boolean(process.env.ENCRYPTION_KEY)}
     />
   );
