@@ -38,6 +38,10 @@ cp .env.example .env.local
 | `RESEND_API_KEY` | API key from [resend.com](https://resend.com) |
 | `CONTACT_EMAIL` | Where form submissions are delivered |
 | `RESEND_FROM_EMAIL` | Sender on a domain verified in Resend. Needed for real delivery |
+| `CRON_SECRET` | Long random value. Vercel sends it with the daily reminder job; without it that job is refused |
+| `CULLINOS_API_URL` | Cullinos API address, ending in `/api/v1` |
+| `CULLINOS_PROVISION_KEY` | Same value as `INTERNAL_API_KEY` on the Cullinos server. No default: without it, Cullinos changes are refused |
+| `RAZORPAY_WEBHOOK_SECRET` | The secret set on the webhook in Razorpay. Messages without a matching signature are refused |
 
 ### 3. Update contact details
 
@@ -65,6 +69,13 @@ Open [http://localhost:3000](http://localhost:3000).
 4. Set `CONTACT_EMAIL` to the inbox that should get the notices
 
 When `DATABASE_URL` is set, each enquiry is saved as a lead in Rkyves OS before the e-mail goes out, so it is kept even if the e-mail fails. The visitor sees an error only when neither works.
+
+## Daily reminder job
+
+Vercel calls `/api/os/cron` once a day (see `vercel.json`). It marks overdue invoices, sends renewal reminders and suspends Cullinos tenants whose grace period has ended.
+
+- **Settings > Automation** in Rkyves OS lists who would get a message if the job ran now, without sending anything
+- **Run Now** on the same page works for staff who can manage settings, with or without `CRON_SECRET`
 
 ## Deploy on Vercel
 

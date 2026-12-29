@@ -83,15 +83,26 @@ export function CullinosProvisionForm({ clientId, companyName }: Props) {
 
 export function CullinosTenantActions({ tenantId, status }: { tenantId: string; status: string }) {
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   async function action(type: "suspend" | "reactivate") {
     setLoading(true);
-    await fetch(`/api/os/cullinos/${type}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ tenantId }),
-    });
-    window.location.reload();
+    setError(null);
+    try {
+      const res = await fetch(`/api/os/cullinos/${type}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tenantId }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => null);
+        throw new Error(data?.error || "The change failed");
+      }
+      window.location.reload();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "The change failed");
+      setLoading(false);
+    }
   }
 
   async function deprovision() {
@@ -106,7 +117,7 @@ export function CullinosTenantActions({ tenantId, status }: { tenantId: string; 
   }
 
   return (
-    <div className="flex gap-2">
+    <div className="flex flex-wrap gap-2">
       {status === "active" ? (
         <button onClick={() => action("suspend")} disabled={loading} className="rounded-lg border border-border px-3 py-1.5 text-sm">
           Suspend
@@ -122,6 +133,7 @@ export function CullinosTenantActions({ tenantId, status }: { tenantId: string; 
       <a href="https://admin.cullinos.com" target="_blank" rel="noopener noreferrer" className="rounded-lg border border-border px-3 py-1.5 text-sm">
         Open Admin
       </a>
+      {error && <p role="alert" className="w-full text-sm text-red-400">{error}</p>}
     </div>
   );
 }

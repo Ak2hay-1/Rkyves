@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, CheckCircle, AlertCircle } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/os/ui/card";
+import { AutomationCard } from "@/components/os/AutomationCard";
 import { Badge } from "@/components/os/ui/badge";
 import { Button } from "@/components/os/ui/button";
 import { Input, Label } from "@/components/os/ui/input";
@@ -55,7 +56,6 @@ export function SettingsClient({
     timezone: "Asia/Kolkata",
   });
   const [passwords, setPasswords] = useState({ currentPassword: "", newPassword: "" });
-  const [cronResult, setCronResult] = useState("");
 
   useEffect(() => {
     fetch("/api/os/settings/profile")
@@ -134,13 +134,6 @@ export function SettingsClient({
     } finally {
       setLoading(false);
     }
-  }
-
-  async function runCron() {
-    setCronResult("");
-    const res = await fetch("/api/os/cron", { method: "POST" });
-    const data = await res.json();
-    setCronResult(res.ok ? `Success: ${data.message || "Cron completed"}` : `Error: ${data.error}`);
   }
 
   const tabs: { id: Tab; label: string }[] = [
@@ -256,7 +249,7 @@ export function SettingsClient({
             { title: "File Storage", desc: "Document uploads", ok: storageOk, env: "BLOB_READ_WRITE_TOKEN (or local dev)" },
             { title: "Database", desc: "Neon Postgres", ok: dbOk, env: "DATABASE_URL" },
             { title: "Cullinos", desc: "SaaS provisioning", ok: cullinosOk, env: "CULLINOS_API_URL, CULLINOS_PROVISION_KEY" },
-            { title: "Razorpay", desc: "Payment gateway", ok: razorpayOk, env: "RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET" },
+            { title: "Razorpay", desc: "Payment gateway", ok: razorpayOk, env: "RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET" },
             { title: "Encryption", desc: "Credentials vault", ok: encryptionOk, env: "ENCRYPTION_KEY" },
           ].map((item) => (
             <Card key={item.title}>
@@ -273,19 +266,7 @@ export function SettingsClient({
         </div>
       )}
 
-      {tab === "automation" && canManageSettings && (
-        <Card className="max-w-lg">
-          <CardHeader className="flex-row items-center justify-between">
-            <div><CardTitle>Automation Cron</CardTitle><CardDescription>Daily at 6:00 AM UTC</CardDescription></div>
-            <StatusBadge active={cronOk} />
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <p className="text-sm text-muted">Requires <code className="rounded bg-white/5 px-1">CRON_SECRET</code> in environment.</p>
-            <Button onClick={runCron}>Run Now (manual)</Button>
-            {cronResult && <p className="text-sm text-muted">{cronResult}</p>}
-          </CardContent>
-        </Card>
-      )}
+      {tab === "automation" && canManageSettings && <AutomationCard cronOk={cronOk} />}
     </div>
   );
 }

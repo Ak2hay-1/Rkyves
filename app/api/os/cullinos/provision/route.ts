@@ -5,7 +5,7 @@ import { getDb, isDbConfigured, schema } from "@/lib/db";
 import { getSessionUser } from "@/lib/os/auth/session";
 import { hasPermission } from "@/lib/os/auth/rbac";
 import { logAudit } from "@/lib/os/api-utils";
-import { provisionCullinosTenant } from "@/lib/os/cullinos";
+import { CullinosNotConfiguredError, isCullinosConfigured, provisionCullinosTenant } from "@/lib/os/cullinos";
 import { emitAutomationEvent } from "@/lib/os/automation";
 
 const provisionSchema = z.object({
@@ -24,6 +24,9 @@ export async function POST(req: NextRequest) {
   }
   if (!isDbConfigured()) {
     return NextResponse.json({ error: "Database not configured" }, { status: 503 });
+  }
+  if (!isCullinosConfigured()) {
+    return NextResponse.json({ error: new CullinosNotConfiguredError().message }, { status: 503 });
   }
 
   try {

@@ -4,9 +4,11 @@
  * Designed to be extended with additional rules.
  */
 
-import { eq, inArray } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
 import { hashPassword } from "@/lib/os/auth/password";
+import { findDueRenewals, findOverdueInvoices, findTenantsPastGrace } from "@/lib/os/automation-due";
+import { updateCullinosEntitlements } from "@/lib/os/cullinos";
 import { notifyPaymentReceived, notifyInvoiceOverdue, notifyRenewalReminder, notifyWelcome, notifyTicketUpdate } from "@/lib/os/notifications";
 
 export type AutomationEvent =
@@ -217,18 +219,14 @@ async function handleInvoiceOverdue(ctx: AutomationContext) {
   if (!ctx.invoiceId || !ctx.clientId) return;
   const db = getDb();
 
+  // Only an invoice that is still "sent" is taken, so two runs at once cannot both tell the client.
   const [invoice] = await db
-    .select()
-    .from(schema.invoices)
-    .where(eq(schema.invoices.id, ctx.invoiceId))
-    .limit(1);
-
-  if (!invoice) return;
-
-  await db
     .update(schema.invoices)
     .set({ status: "overdue", updatedAt: new Date() })
-    .where(eq(schema.invoices.id, ctx.invoiceId));
+    .where(and(eq(schema.invoices.id, ctx.invoiceId), eq(schema.invoices.status, "sent")))
+    .returning();
+
+  if (!invoice) return;
 
   await db.insert(schema.activities).values({
     clientId: ctx.clientId,
@@ -258,7 +256,7 @@ async function handleInvoiceOverdue(ctx: AutomationContext) {
 async function handleRenewalUpcoming(ctx: AutomationContext) {
   if (!ctx.clientId) return;
   const db = getDb();
-  const daysLeft = (ctx.metadata?.days as number) || 30;
+  const daysLeft = (ctx.metadata?.days as number | undefined) ?? 30;
 
   const admins = await db.select().from(schema.users);
   for (const user of admins.filter((u) => ["admin", "super_admin", "sales"].includes(u.role))) {
@@ -418,103 +416,65 @@ export async function convertLeadToClient(
   return client;
 }
 
-/** Check and mark overdue invoices — run via cron or manual trigger */
-export async function processOverdueInvoices() {
-  const db = getDb();
-  const now = new Date();
-
-  const overdue = await db
-    .select()
-    .from(schema.invoices)
-    .where(eq(schema.invoices.status, "sent"));
-
+/** Mark overdue invoices and tell their clients. Run by the daily job and from Settings. */
+export async function processOverdueInvoices(now = new Date()) {
+  const overdue = await findOverdueInvoices(now);
   for (const invoice of overdue) {
-    if (invoice.dueDate && new Date(invoice.dueDate) < now) {
-      await emitAutomationEvent("invoice.overdue", {
-        clientId: invoice.clientId,
-        invoiceId: invoice.id,
-      });
-    }
+    await emitAutomationEvent("invoice.overdue", {
+      clientId: invoice.clientId,
+      invoiceId: invoice.id,
+    });
   }
+  return { overdueInvoices: overdue.length };
 }
 
-/** Check renewals and send reminders */
-export async function processRenewalReminders() {
+/** Send renewal reminders, mark passed renewals as expired, and suspend Cullinos tenants past their grace period. */
+export async function processRenewalReminders(now = new Date()) {
   const db = getDb();
-  const now = new Date();
-  const in30 = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
-  const in15 = new Date(now.getTime() + 15 * 24 * 60 * 60 * 1000);
-  const in7 = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
 
-  const renewals = await db
-    .select()
-    .from(schema.renewals)
-    .where(inArray(schema.renewals.status, ["upcoming", "due_soon"]));
+  let renewalReminders = 0;
+  for (const { renewal, flags, reminder, expires, updates } of await findDueRenewals(now)) {
+    // Saved before anything is sent, so a second run at the same time cannot send the same reminder twice.
+    const [saved] = await db
+      .update(schema.renewals)
+      .set({ ...updates, updatedAt: now })
+      .where(
+        and(
+          eq(schema.renewals.id, renewal.id),
+          eq(schema.renewals.status, renewal.status),
+          ...flags.map((flag) => sql`${schema.renewals[flag]} is not true`)
+        )
+      )
+      .returning({ id: schema.renewals.id });
+    if (!saved) continue;
 
-  for (const renewal of renewals) {
-    const date = new Date(renewal.renewalDate);
-    const updates: Partial<typeof renewal> = {};
-
-    if (date <= in30 && !renewal.reminderSent30) {
-      updates.reminderSent30 = true;
+    if (expires && renewal.serviceId) {
+      await db.update(schema.services).set({ status: "expired", updatedAt: now }).where(eq(schema.services.id, renewal.serviceId));
+    }
+    if (reminder) {
       await emitAutomationEvent("renewal.upcoming", {
         clientId: renewal.clientId,
-        metadata: { message: "Renewal in 30 days", days: 30, serviceId: renewal.serviceId },
+        metadata: { message: reminder.message, days: reminder.daysLeft, serviceId: renewal.serviceId },
       });
-    }
-    if (date <= in15 && !renewal.reminderSent15) {
-      updates.reminderSent15 = true;
-      await emitAutomationEvent("renewal.upcoming", {
-        clientId: renewal.clientId,
-        metadata: { message: "Renewal in 15 days", days: 15, serviceId: renewal.serviceId },
-      });
-    }
-    if (date <= in7 && !renewal.reminderSent7) {
-      updates.reminderSent7 = true;
-      updates.status = "due_soon";
-      await emitAutomationEvent("renewal.upcoming", {
-        clientId: renewal.clientId,
-        metadata: { message: "Renewal in 7 days", days: 7, serviceId: renewal.serviceId },
-      });
-    }
-    if (date <= now && !renewal.reminderSent0) {
-      updates.reminderSent0 = true;
-      updates.status = "overdue";
-      await emitAutomationEvent("renewal.upcoming", {
-        clientId: renewal.clientId,
-        metadata: { message: "Renewal due today", days: 0, serviceId: renewal.serviceId },
-      });
-    }
-    if (date < now && renewal.status !== "expired") {
-      updates.status = "expired";
-      if (renewal.serviceId) {
-        await db.update(schema.services).set({ status: "expired", updatedAt: new Date() }).where(eq(schema.services.id, renewal.serviceId));
-      }
-    }
-
-    if (Object.keys(updates).length > 0) {
-      await db
-        .update(schema.renewals)
-        .set({ ...updates, updatedAt: new Date() })
-        .where(eq(schema.renewals.id, renewal.id));
+      renewalReminders++;
     }
   }
 
-  // Suspend Cullinos tenants after SaaS grace period
-  const pastDueSubs = await db
-    .select()
-    .from(schema.saasSubscriptions)
-    .where(eq(schema.saasSubscriptions.status, "past_due"));
-
-  for (const sub of pastDueSubs) {
-    if (sub.graceUntil && new Date(sub.graceUntil) < now && sub.tenantId) {
-      const { updateCullinosEntitlements } = await import("@/lib/os/cullinos");
-      const [tenant] = await db.select().from(schema.cullinosTenants).where(eq(schema.cullinosTenants.id, sub.tenantId)).limit(1);
-      if (tenant?.cullinosOrgId) {
-        await updateCullinosEntitlements(tenant.cullinosOrgId, { status: "suspended" });
-        await db.update(schema.cullinosTenants).set({ status: "suspended" }).where(eq(schema.cullinosTenants.id, tenant.id));
-        await db.update(schema.saasSubscriptions).set({ status: "suspended" }).where(eq(schema.saasSubscriptions.id, sub.id));
-      }
+  let suspended = 0;
+  let suspendFailed = 0;
+  for (const { sub, tenant } of await findTenantsPastGrace(now)) {
+    try {
+      await updateCullinosEntitlements(tenant.cullinosOrgId, { status: "suspended" });
+    } catch (err) {
+      // One restaurant that Cullinos refuses must not stop the rest of the job.
+      console.error(`[Automation] Cullinos tenant ${tenant.id} was not suspended:`, err);
+      suspendFailed++;
+      continue;
     }
+    await db.update(schema.cullinosTenants).set({ status: "suspended" }).where(eq(schema.cullinosTenants.id, tenant.id));
+    await db.update(schema.saasSubscriptions).set({ status: "suspended" }).where(eq(schema.saasSubscriptions.id, sub.id));
+    suspended++;
   }
+
+  return { renewalReminders, suspended, suspendFailed };
 }
