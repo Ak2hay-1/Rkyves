@@ -4,7 +4,7 @@ import { getDb, isDbConfigured, schema } from "@/lib/db";
 import { getSessionUser } from "@/lib/os/auth/session";
 import { hasPermission } from "@/lib/os/auth/rbac";
 import { decrypt, maskSecret } from "@/lib/os/encryption";
-import { logAudit } from "@/lib/os/api-utils";
+import { getClientIp, logAudit } from "@/lib/os/api-utils";
 
 export async function GET(
   req: NextRequest,
@@ -36,7 +36,7 @@ export async function GET(
   await db.insert(schema.credentialAccessLogs).values({
     credentialId: id,
     userId: user.id,
-    ipAddress: req.headers.get("x-forwarded-for")?.split(",")[0],
+    ipAddress: getClientIp(req),
   });
 
   await logAudit(user.id, "access", "credential", id, { reveal }, req);

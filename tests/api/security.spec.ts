@@ -1,7 +1,8 @@
 import { createHmac } from "node:crypto";
 import { test, expect } from "@playwright/test";
 import type { schema } from "@/lib/db";
-import { blockedUntil, LOGIN_LIMITS, type WrongTry } from "@/lib/os/auth/login-limit";
+import { getClientIp } from "@/lib/os/api-utils";
+import { blockedUntil, LOGIN_LIMITS, networkOf, type WrongTry } from "@/lib/os/auth/login-limit";
 import { planRenewal } from "@/lib/os/automation-due";
 import { hasBearerSecret, isRazorpaySignature } from "@/lib/os/webhook-auth";
 import { createAnonymousApiClient, createOsApiClient, createPortalApiClient } from "../shared/api-client";
@@ -141,6 +142,25 @@ test.describe("Limit on wrong sign-in tries", () => {
     expect(blockedUntil(manyEmails, who, now).address).toBeGreaterThan(now.getTime());
     const manyAddresses = Array.from({ length: LOGIN_LIMITS.account.tries }, (_, i) => tries(1, { ip: `198.51.100.${i}` })[0]);
     expect(blockedUntil(manyAddresses, who, now)).toMatchObject({ address: 0, account: now.getTime() + 59 * 60_000 });
+  });
+
+  test("the visitor's address cannot be made up behind Cloudflare", () => {
+    const from = (headers: Record<string, string>) => getClientIp({ headers: new Headers(headers) });
+    const made = "1.2.3.4, 198.51.100.7, 172.68.0.1";
+    expect(from({ "cf-connecting-ip": "198.51.100.7", "x-forwarded-for": made })).toBe("198.51.100.7");
+    expect(from({ "x-forwarded-for": "1.2.3.4, 198.51.100.7" })).toBe("198.51.100.7");
+    expect(from({ "x-forwarded-for": "not an address" })).toBeUndefined();
+    expect(from({})).toBeUndefined();
+  });
+
+  test("a block of IPv6 addresses counts as one", () => {
+    expect(networkOf("2001:db8:1:2:aaaa::1")).toBe(networkOf("2001:0DB8:1:2:ffff:1:2:3"));
+    expect(networkOf("2001:db8:1:2::1")).not.toBe(networkOf("2001:db8:1:3::1"));
+    expect(networkOf("2001:db8::1")).toBe("2001:db8:0:0::/64");
+    expect(networkOf("::1")).toBe("0:0:0:0::/64");
+    expect(networkOf("::ffff:192.0.2.1")).toBe("192.0.2.1");
+    expect(networkOf("192.0.2.1")).toBe("192.0.2.1");
+    expect(networkOf(undefined)).toBeNull();
   });
 
   for (const path of ["/api/os/auth/login", "/api/portal/auth/login"]) {

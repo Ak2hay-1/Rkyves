@@ -1,3 +1,4 @@
+import { isIP } from "node:net";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import type { SessionUser } from "@/lib/os/auth/session";
@@ -83,12 +84,18 @@ export async function withAuth(
   };
 }
 
-export function getClientIp(req: NextRequest) {
-  return (
-    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    req.headers.get("x-real-ip") ||
-    undefined
-  );
+/**
+ * The visitor's own address. A visitor can send any x-forwarded-for they like, and Cloudflare and
+ * nginx only add to it, so its first entry cannot be trusted. cf-connecting-ip is set by Cloudflare
+ * and is only as good as the server's firewall: it must accept Cloudflare alone.
+ */
+export function getClientIp(req: { headers: Headers }) {
+  const found = [
+    req.headers.get("cf-connecting-ip"),
+    req.headers.get("x-forwarded-for")?.split(",").at(-1),
+    req.headers.get("x-real-ip"),
+  ];
+  return found.map((ip) => ip?.trim()).find((ip) => ip && isIP(ip));
 }
 
 export async function logAudit(

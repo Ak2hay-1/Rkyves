@@ -27,7 +27,25 @@ const LONGEST_WINDOW = Math.max(...Object.values(LOGIN_LIMITS).map((limit) => li
 /** How long an address that signed in to an account stays exempt from that account's overall limit. */
 const KNOWN_ADDRESS_FOR = 30 * DAY;
 
+/** `ip` is what `networkOf` gives, not the full address. */
 export type WrongTry = { email: string | null; ip: string | null; at: Date };
+
+/**
+ * One home or phone gets a whole block of IPv6 addresses (a /64) and can use a new one for every
+ * try, so the limits count the block. An IPv4 address stands for itself.
+ */
+export function networkOf(ip: string | null | undefined) {
+  if (!ip) return null;
+  const mapped = ip.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/i);
+  if (mapped) return mapped[1];
+  if (!ip.includes(":")) return ip;
+  const [head, tail] = ip.toLowerCase().split("%")[0].split("::");
+  const start = head ? head.split(":") : [];
+  const end = tail ? tail.split(":") : [];
+  const missing = tail === undefined ? 0 : 8 - start.length - end.length;
+  const groups = [...start, ...Array<string>(Math.max(0, missing)).fill("0"), ...end];
+  return `${groups.slice(0, 4).map((g) => parseInt(g, 16).toString(16)).join(":")}::/64`;
+}
 
 /**
  * When the next try is allowed, given the wrong tries so far. `account` is kept apart from the
@@ -54,37 +72,36 @@ export function blockedUntil(tries: WrongTry[], who: { email: string; ip: string
 async function readWrongTries(email: string, ip: string | null): Promise<(WrongTry & { id: string })[]> {
   const log = schema.auditLogs;
   const loggedEmail = sql<string | null>`${log.changes}->>'email'`;
+  const loggedNetwork = sql<string | null>`${log.changes}->>'network'`;
   return getDb()
-    .select({ id: log.id, email: loggedEmail, ip: log.ipAddress, at: log.createdAt })
+    .select({ id: log.id, email: loggedEmail, ip: loggedNetwork, at: log.createdAt })
     .from(log)
     .where(
       and(
         eq(log.action, "login_failed"),
         gt(log.createdAt, new Date(Date.now() - LONGEST_WINDOW)),
-        or(eq(loggedEmail, email), ip === null ? sql`${log.ipAddress} is null` : eq(log.ipAddress, ip))
+        or(eq(loggedEmail, email), ip === null ? sql`${loggedNetwork} is null` : eq(loggedNetwork, ip))
       )
     )
     .orderBy(desc(log.createdAt))
     .limit(500);
 }
 
-/** True when this account signed in from this address not long ago. */
+/** True when this account signed in from this network not long ago. */
 async function isKnownAddress(email: string, ip: string | null) {
   if (!ip) return false;
-  const [known] = await getDb()
-    .select({ id: schema.auditLogs.id })
+  const used = await getDb()
+    .selectDistinct({ ip: schema.auditLogs.ipAddress })
     .from(schema.auditLogs)
     .innerJoin(schema.users, eq(schema.auditLogs.userId, schema.users.id))
     .where(
       and(
         eq(schema.users.email, email),
         inArray(schema.auditLogs.action, ["login", "portal_login"]),
-        eq(schema.auditLogs.ipAddress, ip),
         gt(schema.auditLogs.createdAt, new Date(Date.now() - KNOWN_ADDRESS_FOR))
       )
-    )
-    .limit(1);
-  return Boolean(known);
+    );
+  return used.some((login) => networkOf(login.ip) === ip);
 }
 
 async function waitFor(tries: WrongTry[], email: string, ip: string | null) {
@@ -113,7 +130,8 @@ export async function startLoginTry(
   req: NextRequest
 ): Promise<{ ok: true; passwordWasRight: () => Promise<void> } | { ok: false; response: NextResponse }> {
   const email = typedEmail.toLowerCase();
-  const ip = getClientIp(req) ?? null;
+  const fullIp = getClientIp(req);
+  const ip = networkOf(fullIp);
   const db = getDb();
 
   const wait = await waitFor(await readWrongTries(email, ip), email, ip);
@@ -124,8 +142,8 @@ export async function startLoginTry(
     .values({
       action: "login_failed",
       entityType: "user",
-      changes: { email, area },
-      ipAddress: ip,
+      changes: { email, area, network: ip },
+      ipAddress: fullIp,
       userAgent: req.headers.get("user-agent")?.slice(0, 300),
     })
     .returning({ id: schema.auditLogs.id });
